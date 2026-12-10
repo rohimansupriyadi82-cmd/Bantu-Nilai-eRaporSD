@@ -57,6 +57,11 @@ dialog{border:1px solid var(--n5);border-radius:12px;max-width:760px;width:94%}
 dialog textarea{width:100%;height:200px;font:12px monospace}dialog th{position:static}
 textarea.ds{width:100%;min-height:54px;font:inherit}
 @media(max-width:800px){#shell{flex-direction:column}#side{width:auto}#top{background-size:cover}}
+/* Kartu pengguna + jam: baris tipis di bawah banner agar gambar anak SD tidak tertutup */
+#top{height:auto;display:block;padding:176px 0 0;background-size:auto 176px}
+#usr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:var(--n9);border:0;border-radius:0;padding:6px 18px}
+#usr .av{margin-right:0}#usr b+br{display:none}#usr small{margin-left:8px}
+#clk{margin:0 0 0 auto;border:0;padding:0}
 @page{size:A4 portrait;margin:14mm 12mm}
 @media print{body{background:#fff;font-size:10pt;color:#000}#top,#side,#ft,.noprint,.bar{display:none!important}#shell{display:block}#cont{padding:0}
 .wrap{overflow:visible;max-height:none;border:0;margin:0}#prt h3{font-size:12pt;text-align:center;margin:0 0 8px}
@@ -91,6 +96,7 @@ td input[data-mt="siswa"]{min-width:96px}td input[data-mt="siswa"][data-f="nama"
 .cv .t1{margin-top:6mm;font-weight:700;font-size:16pt;line-height:1.5}
 .cv .tw{height:50mm;width:auto;margin-top:16mm}
 .cv .np{margin-top:10mm;font-weight:700;font-size:14pt}
+.cv .sd{margin-top:4mm;font-weight:700;font-size:14pt;line-height:1.55;padding:0 8mm}
 .cv .pm{margin-top:6mm;font-weight:700;font-size:14pt;line-height:1.55}
 .cv .sn{margin-top:7mm;font-weight:700;font-size:27pt;line-height:1.15;padding:0 6mm}
 .cv .ak{font-weight:700;font-size:14pt;line-height:1.4}
@@ -501,7 +507,7 @@ X.addEventListener('change',async e=>{
   else if(t.id==='bkUp'){try{const o=JSON.parse(await t.files[0].text());Object.entries(o).forEach(([k,v])=>k.startsWith('ernilai')&&localStorage.setItem(k,v));location.reload()}catch(x){alert('File backup tidak valid.')}}
 });
 X.addEventListener('input',e=>{if(e.target.id==='q')$('#sw').innerHTML=rowsS(e.target.value)});
-function tick(){const d=new Date();$('#clk').innerHTML='📅 '+d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+'<br>🕒 '+d.toLocaleTimeString('id-ID',{hour12:false}).replace(/\./g,':')+' WIB'}
+function tick(){const d=new Date();$('#clk').innerHTML='📅 '+d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+'&emsp;🕒 '+d.toLocaleTimeString('id-ID',{hour12:false}).replace(/\./g,':')+' WIB'}
 
 /* ---------- hero, nama file ---------- */
 const HERO=`<div class="hero"><h2>Mudah, Cepat dan Akurat</h2><p>Aplikasi ini dikembangkan dengan tulus untuk membantu Bapak/Ibu Guru dan Operator Sekolah dalam menyiapkan inputan nilai di Aplikasi e-Rapor SD, agar pekerjaan terasa lebih ringan, cepat, dan teliti. Semoga menjadi sahabat kerja yang bermanfaat dalam mendampingi tumbuh kembang peserta didik kita.</p><q>Setiap angka yang dicatat dengan teliti adalah wujud kasih sayang bagi masa depan anak didik.</q><span class="by">✨ Created Rohiman Supriyadi</span></div>`;
@@ -693,6 +699,7 @@ const cvHTML=(S,x)=>{
 <div class="t1">LAPORAN<br>HASIL BELAJAR PESERTA DIDIK<br>SEKOLAH DASAR NEGERI<br>( SDN )</div>
 <img class="tw" src="${S.logo||TUTWURI}" alt="Logo Tut Wuri Handayani" onerror="this.onerror=null;this.src=TUTWURI_FB">
 <div class="np">NPSN : ${esc(S.npsn||'')}</div>
+<div class="sd">Nama : ${esc(String(x.nama||'').toUpperCase())}<br>NIS / NISN : ${esc([x.nis,x.nisn].filter(Boolean).join(' / '))}</div>
 ${kb?`<div class="pm">PEMERINTAH ${jn} ${esc(kb.toUpperCase())}<br>DINAS PENDIDIKAN ${jn} ${esc(kb.toUpperCase())}</div>`:''}
 <div class="sn">${esc(String(S.nama||'').toUpperCase())}</div>
 <div class="ak">TERAKREDITASI : ${esc(S.akred||'')}</div>
