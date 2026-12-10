@@ -2273,60 +2273,6 @@ function cellValue(s){
   if(/^-?(0|[1-9]\d{0,8}),\d{1,2}$/.test(s))return{n:+s.replace(',','.'),fmt:s.split(',')[1].length===1?164:4};
   return null;
 }
-/* teks sel yang dibungkus kadang meluap dari baris PDF yang terlalu pendek, sehingga barisnya jatuh ke baris tetangga.
-   Per kolom: bila ada baris teks yang melewati garis barisnya, semua baris teks kolom itu dibagi ulang ke baris tabel
-   (urutan tetap) dengan jumlah selisih titik tengah blok teks terhadap titik tengah baris paling kecil.
-   Kolom yang teksnya muat tidak disentuh sama sekali. Hasilnya disimpan di it.cy (y pengelompokan). */
-function regroupOverflow(items,tb){
-  const ys=tb.ys,nr=ys.length-1,nc=tb.xs.length-1;if(nr<2||nc<1)return;
-  const rc=r=>(ys[r]+ys[r+1])/2;
-  const rowOf=y=>{let r=0;while(r<nr-1&&y>=ys[r+1])r++;return r};
-  for(let j=0;j<nc;j++){
-    const band=items.filter(it=>{const x=it.x+1;return x>=tb.xs[j]-1&&x<tb.xs[j+1]-1&&it.s.trim()})
-      .sort((a,b)=>a.y-b.y||a.x-b.x);
-    if(band.length<2)continue;
-    const lines=[];
-    for(const it of band){
-      const L=lines[lines.length-1];
-      if(L&&Math.abs(it.y-L.y)<Math.max(2,it.size*.45)){L.items.push(it);L.size=Math.max(L.size,it.size)}
-      else lines.push({y:it.y,size:it.size,items:[it]});
-    }
-    if(lines.length<2||lines.length>60)continue;
-    for(const L of lines){
-      L.yc=L.y-L.size*.3;L.home=rowOf(L.yc);
-      L.out=L.y-L.size*.8<ys[L.home]-1||L.y+L.size*.2>ys[L.home+1]+1;
-    }
-    if(!lines.some(L=>L.out))continue;
-    const m=lines.length,PEN=4,INF=1e18,pre=[0];
-    lines.forEach(L=>pre.push(pre[pre.length-1]+L.yc));
-    const g=(a,b,r)=>{let mis=0;for(let k=a;k<b;k++)if(lines[k].home!==r)mis++;
-      const d=(pre[b]-pre[a])/(b-a)-rc(r);return d*d+PEN*mis};
-    const best=Array.from({length:m+1},()=>new Array(nr).fill(INF)),from=Array.from({length:m+1},()=>new Array(nr).fill(null));
-    const pm=a=>{const o=new Array(nr).fill(INF),w=new Array(nr).fill(-1);
-      if(a===0){o.fill(0);return{o,w}}
-      let bv=INF,bi=-1;for(let r=0;r<nr;r++){o[r]=bv;w[r]=bi;if(best[a][r]<bv){bv=best[a][r];bi=r}}return{o,w}};
-    const PM=[];for(let a=0;a<m;a++)PM[a]=null;
-    for(let k=1;k<=m;k++){
-      for(let a=0;a<k;a++){
-        if(!PM[a])PM[a]=pm(a);
-        const {o,w}=PM[a];
-        for(let r=0;r<nr;r++){
-          if(o[r]>=INF)continue;
-          const c=o[r]+g(a,k,r);
-          if(c<best[k][r]){best[k][r]=c;from[k][r]={a,pr:a===0?-1:w[r]}}
-        }
-      }
-    }
-    let r=-1,bv=INF;for(let q=0;q<nr;q++)if(best[m][q]<bv){bv=best[m][q];r=q}
-    if(r<0)continue;
-    let k=m;
-    while(k>0&&r>=0){
-      const f=from[k][r];if(!f)break;
-      for(let q=f.a;q<k;q++)for(const it of lines[q].items)it.cy=rc(r);
-      k=f.a;r=f.pr;
-    }
-  }
-}
 async function sheetData(page,styleId){
   const r=await renderNoText(page,1.5),t=await textItems(page),vp=t.vp;
   const tables=findTables(await ruleLines(page,vp));
@@ -2362,13 +2308,12 @@ async function sheetData(page,styleId){
         if(centered){c=0;if(xs.length>2)merges.push([R,0,R,xs.length-2])}
         if(cells[c])cells[c].s+=' '+s.s.trim();else cells[c]={s:s.s.trim(),st:st_};
       }
-      rows.push({h:Math.max(15,...bl.row.segs.map(s=>s.size*1.45+4)),cells});
+      rows.push({h:Math.max(15,...bl.row.segs.map(s=>s.size*1.35)),cells});
       continue;
     }
     const tb=bl.tb,nr=tb.ys.length-1,nc=tb.xs.length-1,used=new Set(),base=rows.length;
     for(let i=0;i<nr;i++)rows.push({h:Math.max(12,tb.ys[i+1]-tb.ys[i]),cells:{}});
     const mine=items.filter(i=>inside(i,tb));
-    regroupOverflow(mine,tb);
     const wall=(list,p,m)=>list.some(l=>Math.abs(l.p-p)<3&&l.a<=m&&l.b>=m);
     for(let i=0;i<nr;i++)for(let j=0;j<nc;j++){
       if(used.has(i+','+j))continue;
@@ -2378,7 +2323,7 @@ async function sheetData(page,styleId){
       while(i+h<nr&&open(i+h))h++;
       for(let a=0;a<h;a++)for(let b=0;b<w;b++)used.add((i+a)+','+(j+b));
       const x0=tb.xs[j],x1=tb.xs[j+w],y0=tb.ys[i],y1=tb.ys[i+h];
-      const inCell=mine.filter(it=>{const x=it.x+Math.min(it.w,it.size)/2,y=it.cy!=null?it.cy:it.y-it.size*.3;return x>=x0&&x<x1&&y>=y0&&y<y1});
+      const inCell=mine.filter(it=>{const x=it.x+Math.min(it.w,it.size)/2,y=it.y-it.size*.3;return x>=x0&&x<x1&&y>=y0&&y<y1});
       const lines=textLines(inCell),text=lines.map(l=>l.segs.map(s=>s.s.trim()).join(' ')).join('\n');
       const p=px.getImageData(Math.round((x0+2.5)*1.5),Math.round((y0+2.5)*1.5),1,1).data,fill=hex([p[0],p[1],p[2]]);
       let ha=inCell.length?'left':'';
@@ -2410,7 +2355,7 @@ function fitSheet(rows,merges,px){
     const x=row.cells[c];if(!x.s)continue;
     const [h,w]=span[r+','+c]||[1,1],lines=x.s.split('\n');
     m.font=`${x.st.i?'italic ':''}${x.st.b?'bold ':''}${x.st.size*96/72}px "${x.st.fam}"`;
-    cells.push({r,c:+c,h,w,x,need:Math.max(...lines.map(l=>m.measureText(l).width))*1.06+10,tall:lines.length*x.st.size*1.42+4});
+    cells.push({r,c:+c,h,w,x,need:Math.max(...lines.map(l=>m.measureText(l).width))*1.06+10,tall:lines.length*x.st.size*1.32+3});
   }});
   const sum=(a,i,n)=>a.slice(i,i+n).reduce((p,q)=>p+q,0);
   /* hanya sel tabel yang menentukan lebar kolom; judul di luar tabel boleh melebar ke samping */
