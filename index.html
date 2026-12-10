@@ -2622,7 +2622,25 @@ async function simpanGbr(file,key){
   localStorage.setItem(key,JSON.stringify(o.toDataURL('image/png')));
 }
 const kartu=(key,label)=>{const u=load(key);return`<div class="card" style="flex:1;min-width:240px"><b>${esc(label)}</b><br><input type="file" accept="image/*" data-up-key="${esc(key)}" aria-label="${esc(label)}">${u?`<br><img src="${esc(u)}" alt="${esc(label)}" style="max-height:70px;max-width:200px"> <button data-rm-key="${esc(key)}">Hapus</button>`:'<br><small>Belum diunggah (PNG/JPG, latar putih atau transparan)</small>'}</div>`};
+const kodeSekolah=S=>'SDN-'+String(S.nama).split(/\s+/).filter(w=>!/^(SD|SDN|NEGERI|\d+)$/i.test(w)).map(w=>w[0]).join('').toUpperCase();
+function nomor(d,x){
+  const m=load('ernilai-nomor')||{},sm=d.S.ta+'|'+d.S.smt+'|',k=sm+(z0(x.nisn)||x.nama);
+  if(!m[k]){m[k]=Math.max((+load('ernilai-noawal')||1)-1,...Object.keys(m).filter(a=>a.startsWith(sm)).map(a=>m[a]))+1;save('ernilai-nomor',m)}
+  const t=new Date(d.S.tgl),isi={no:String(m[k]).padStart(3,'0'),kode:load('ernilai-nokode')||kodeSekolah(d.S),bulan:['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][t.getMonth()]||'',tahun:t.getFullYear()||new Date().getFullYear()};
+  return(load('ernilai-nofmt')||'{no}/{kode}/{tahun}').replace(/\{(no|kode|bulan|tahun)\}/g,(_,a)=>isi[a]);
+}
+/* emas mengilap, batik kawung samar, dan nomor */
 function sert(d,x,W,H){
+  const grad=(id,c)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="42" y2="18" spreadMethod="reflect">${c.map((v,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+  const defs=`<defs>${grad('kilau',['#8a6414','#c9992f','#fff0b0','#d9b04a','#9c7421'])}${grad('kilauJ',['#5f4108','#9c7421','#d9ab3c','#7a5610'])}<pattern id="kawung" width="14" height="14" patternUnits="userSpaceOnUse"><g fill="none" stroke="#9c7421" stroke-width=".35">${[[7,3.2,2.2,3.4],[7,10.8,2.2,3.4],[3.2,7,3.4,2.2],[10.8,7,3.4,2.2]].map(([a,b,c,e])=>`<ellipse cx="${a}" cy="${b}" rx="${c}" ry="${e}"/>`).join('')}</g></pattern></defs>`;
+  return sertDasar(d,x,W,H)
+    .replace(/(fill|stroke)="(#b8902f|#ffb100)"/g,'$1="url(#kilau)"')
+    .replace(/<text ([^>]*)>(Sertifikat Penghargaan|Piagam Penghargaan|PIAGAM PENGHARGAAN)<\/text>/,(_,a,t)=>`<text ${a.replace(/style="[^"]*"/,'')} style="fill:url(#kilauJ)">${t}</text>`)
+    .replace(/<rect width="[\d.]+" height="[\d.]+"[^>]*\/>/,r=>defs+r+`<rect width="${W}" height="${H}" fill="url(#kawung)" opacity=".09"/>`)
+    .replace(/<\/svg>$/,`<text x="${W/2+36}" y="${H-41}" font-size="3.2" text-anchor="middle">No. ${esc(nomor(d,x))}</text></svg>`);
+}
+window.kelasAktif=()=>lg.k;window.kodeSekolah=kodeSekolah;
+function sertDasar(d,x,W,H){
   const cx=W/2,T=(y,s,t,e='')=>`<text x="${cx}" y="${y}" font-size="${s}" text-anchor="middle" ${e}>${esc(t)}</text>`;
   const nama=nm(x),fit=(t,max,s)=>t.length*s*.45>max?`textLength="${max}" lengthAdjust="spacingAndGlyphs"`:'';
   const roman=['I','II','III'][x.rank-1]||x.rank;
@@ -5275,11 +5293,11 @@ function podium(k){
   if(!urut.length)return alert('Belum ada nilai untuk diumumkan.');
   const el=document.createElement('div');el.id='pod';el.setAttribute('role','dialog');
   const kol=(n,h,w,g)=>{const j=juara(n),ada=j.length,satu=ada===1,uk=satu?'clamp(20px,4.4vh,48px)':ada<4?'clamp(16px,3vh,32px)':'clamp(13px,2.1vh,22px)';
-    return`<div class="kolom" data-n="${n}" style="--w:${w};--g:${g}">${ada?`<div class="kartu"><div class="rahasia">?</div><div class="isi"><div class="medali">${['👑','🥈','🥉'][n-1]}</div><div class="nama" style="font-size:${uk}">${j.slice(0,6).map(r=>esc(r.nama)).join('<br>')}</div>${ada>6?`<div>+${ada-6} siswa lainnya</div>`:''}<div style="font-size:clamp(12px,2vh,20px)">${satu?'Selamat! Kamu hebat!':ada+' siswa dengan nilai sama'}</div></div></div>`:''}<div class="blok" style="height:${h}vh">${n}</div></div>`};
+    return`<div class="kolom" data-n="${n}" style="--w:${w};--g:${g}">${ada?`<div class="kartu"><div class="rahasia">?</div><div class="isi"><div class="medali" ${ada<4&&j.some(r=>load(kunciFoto(r)))?'hidden':''}>${['👑','🥈','🥉'][n-1]}</div><div class="nama" style="font-size:${uk}">${j.slice(0,6).map(r=>{const f=ada<4&&load(kunciFoto(r)),z=satu?18:10;return f?`<figure class="bingkai"><img src="${esc(f)}" alt="" style="width:${z}vh;height:${z}vh"><figcaption>${esc(r.nama)}</figcaption></figure>`:`<div>${esc(r.nama)}</div>`}).join('')}</div>${ada>6?`<div>+${ada-6} siswa lainnya</div>`:''}<div style="font-size:clamp(12px,2vh,20px)">${satu?'Selamat! Kamu hebat!':ada+' siswa dengan nilai sama'}</div></div></div>`:''}<div class="blok" style="height:${h}vh">${n}</div></div>`};
   const bintang=Array.from({length:36},(_,i)=>`<span class="bin" style="left:${(i*37)%100}%;top:${(i*23)%72}%;font-size:${10+(i%4)*6}px;animation-delay:${(i%7)*.3}s">✦</span>`).join('');
-  el.innerHTML=`<div class="sinar"></div>${bintang}<header><h1>Pengumuman Juara</h1><div class="sub">🏫 ${esc(d.S.nama)} · ${esc(k)} · Semester ${String(d.S.smt)==='2'?'Genap':'Ganjil'} ${esc(d.S.ta)}</div></header>
+  el.innerHTML=`<div class="tirai ki"></div><div class="tirai ka"></div>${[2,1,3].map((n,i)=>`<div class="sorot" data-s="${n}" style="left:${[20,50,80][i]}%"></div>`).join('')}<div class="sinar"></div>${bintang}<header><h1>Pengumuman Juara</h1><div class="sub">🏫 ${esc(d.S.nama)} · ${esc(k)} · Semester ${String(d.S.smt)==='2'?'Genap':'Ganjil'} ${esc(d.S.ta)}</div></header>
   <div class="panggung">${kol(2,17,'#c9d6ea','#6f7f9c')}${kol(1,24,'#ffd54a','#c98a00')}${kol(3,12,'#f2a56b','#a65a2a')}</div>
-  <footer><button data-p="lanjut"></button><button data-p="ulang">↺ Ulangi</button><button data-p="tutup">✕ Tutup</button></footer>`;
+  <footer><button data-p="lanjut"></button><button data-p="ulang">↺ Ulangi</button><button data-p="suara">${load('ernilai-bisu')?'🔇 Suara mati':'🔊 Suara'}</button><button data-p="tutup">✕ Tutup</button></footer>`;
   document.body.append(el);el.requestFullscreen?.().catch(()=>{});
   let i=0,sibuk=false,sesi=0;const tombol=el.querySelector('[data-p=lanjut]'),warna=['#ff5d73','#ffb100','#22d3b8','#6c9bff','#ffe08a'];
   const label=()=>{tombol.textContent=i<urut.length?'🥁 Tampilkan Juara '+urut[i]:'🎉 Selamat para juara!';tombol.disabled=sibuk||i>=urut.length};
@@ -5287,18 +5305,67 @@ function podium(k){
   const konfeti=n=>{for(let j=0;j<n;j++){const c=document.createElement('i');c.style.cssText=`left:${Math.random()*100}vw;background:${warna[j%5]};animation-duration:${2.5+Math.random()*3}s;animation-delay:${Math.random()}s`;buang(c,7000)}};
   const kembang=()=>{const x=10+Math.random()*80,y=10+Math.random()*40,c=warna[Math.random()*5|0];for(let j=0;j<28;j++){const b=document.createElement('b'),a=j*Math.PI/14,r=60+Math.random()*130;b.className='api';b.style.cssText=`left:${x}%;top:${y}%;background:${c};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;buang(b,1300)}};
   const tunggu=ms=>new Promise(ok=>setTimeout(ok,ms));
-  const lanjut=async()=>{if(sibuk||i>=urut.length)return;sibuk=true;const s=sesi,n=urut[i];label();
+  const lanjut=async()=>{if(sibuk||i>=urut.length)return;sibuk=true;const s=sesi,n=urut[i];label();suara('drum');
     const h=document.createElement('div');h.className='hitung';el.append(h);
     for(const a of[3,2,1]){h.innerHTML=`<span>${a}</span>`;await tunggu(700);if(s!==sesi||!el.isConnected){h.remove();return}}
-    h.remove();i++;sibuk=false;el.querySelector(`[data-n="${n}"]`).classList.add('buka');konfeti(n===1?220:70);
+    h.remove();i++;sibuk=false;suara(n===1?'juara':'nada');el.querySelector(`[data-s="${n}"]`).classList.add('nyala');el.querySelector(`[data-n="${n}"]`).classList.add('buka');konfeti(n===1?220:70);
     for(let f=0;f<(n===1?10:3);f++)setTimeout(()=>{if(el.isConnected&&s===sesi)kembang()},f*350);label()};
   const tutup=()=>{if(document.fullscreenElement)document.exitFullscreen();el.remove();document.removeEventListener('keydown',tekan)};
   const tekan=e=>{if(e.key==='Escape')tutup();else if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();lanjut()}};
   document.addEventListener('keydown',tekan);
-  el.addEventListener('click',e=>{const p=e.target.dataset.p;if(p==='lanjut')lanjut();else if(p==='tutup')tutup();else if(p==='ulang'){sesi++;sibuk=false;i=0;el.querySelectorAll('.kolom').forEach(x=>x.classList.remove('buka'));label()}});
+  el.addEventListener('click',e=>{const p=e.target.dataset.p;if(p==='lanjut')lanjut();else if(p==='tutup')tutup();else if(p==='suara'){const b=!load('ernilai-bisu');save('ernilai-bisu',b);e.target.textContent=b?'🔇 Suara mati':'🔊 Suara'}else if(p==='ulang'){sesi++;sibuk=false;i=0;el.querySelectorAll('.kolom').forEach(x=>x.classList.remove('buka'));el.querySelectorAll('.sorot').forEach(x=>x.classList.remove('nyala'));label()}});
   label();
 }
 $('#pgX').addEventListener('click',e=>{if(e.target.dataset.podium)podium(e.target.dataset.podium)});
+})();
+</script>
+<script>
+/* ===== Malam penghargaan, foto, suara, tema (tambahan) ===== */
+(()=>{
+const css=document.createElement('style');
+css.textContent=`#pod{background:radial-gradient(ellipse at 50% 100%,#1b2340 0,#0a0f22 45%,#03050d 85%)}#pod .sinar,#pod .bin{opacity:.45}#pod .sinar{display:none}
+#pod h1{color:#f3d98b}#pod .sub{border:1px solid #b8902f}
+#pod .tirai{position:absolute;top:0;bottom:0;width:51%;z-index:5;pointer-events:none;background:repeating-linear-gradient(90deg,#3a0612 0,#8a1230 4vw,#3a0612 8vw);animation:buka 2.2s .7s ease-in-out forwards}
+#pod .tirai.ki{left:0;border-right:6px solid #d9b04a;--ke:-102%}#pod .tirai.ka{right:0;border-left:6px solid #d9b04a;--ke:102%}@keyframes buka{to{transform:translateX(var(--ke))}}
+#pod .sorot{position:absolute;top:-5vh;width:26vw;height:100vh;margin-left:-13vw;background:linear-gradient(rgba(255,240,190,.55),rgba(255,240,190,.04));clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);opacity:.18;transition:opacity 1s;pointer-events:none}#pod .sorot.nyala{opacity:.65}
+#pod .bingkai{display:inline-block;margin:0 .4vw;vertical-align:top}#pod .bingkai img{display:block;margin:auto;border-radius:50%;object-fit:cover;padding:6px;background:linear-gradient(135deg,#8a6414,#fff0b0,#c9992f,#fff0b0,#8a6414);box-shadow:0 0 25px rgba(243,217,139,.8)}
+#cr{display:flex;gap:8px}#cr select{border-radius:12px;border:2px solid var(--line);padding:0 10px;font:14px system-ui;background:#fff;color:#111}
+html[data-tema=emerald]{--n9:#033b2c;--n7:#0b6b4f;--n5:#12946d;--bg:#e9f6f0;--line:#bfe3d3;--ink:#0d2b21}
+html[data-tema=marun]{--n9:#430d22;--n7:#7a1c3c;--n5:#a8325a;--bg:#f9edf0;--line:#ecc9d4;--ink:#30101b}
+html[data-tema] #side{background:linear-gradient(var(--n7),var(--n9))}html[data-tema] .bb{background:linear-gradient(var(--n5),var(--n7))}html[data-tema] #ft,html[data-tema] #mv{background:linear-gradient(90deg,var(--n9),var(--n5),var(--n9))}`;
+document.head.append(css);
+
+/* tema warna + perpindahan menu halus */
+const tema=v=>v&&v!=='biru'?document.documentElement.dataset.tema=v:delete document.documentElement.dataset.tema;
+const pilih=document.createElement('select');pilih.setAttribute('aria-label','Tema warna');
+pilih.innerHTML='<option value="biru">🎨 Biru</option><option value="emerald">🎨 Emerald</option><option value="marun">🎨 Marun</option>';
+pilih.value=load('ernilai-tema')||'biru';tema(pilih.value);$('#cr').append(pilih);
+pilih.addEventListener('change',()=>{save('ernilai-tema',pilih.value);tema(pilih.value)});
+$('#side').addEventListener('click',e=>{if(e.target.closest('[data-p]')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#pgX').parentElement.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:400,easing:'ease-out'})});
+
+/* suara buatan (tanpa file) */
+let ac;
+const nada=(f,mulai,lama,vol,tipe)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+mulai;o.type=tipe;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+lama);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+lama)};
+window.suara=jenis=>{if(load('ernilai-bisu'))return;try{ac=ac||new AudioContext();ac.resume();
+  if(jenis==='drum')for(let t=0;t<2.1;t+=.06){nada(90+Math.random()*40,t,.07,.08+t*.1,'triangle')}
+  else{const n=jenis==='juara'?[[523,0],[523,.18],[523,.36],[659,.54],[784,.9],[1047,1.25]]:[[523,0],[659,.15],[784,.3]];n.forEach(([f,t],i)=>{const l=i===n.length-1?1.4:.35;nada(f,t,l,.12,'sawtooth');nada(f/2,t,l,.1,'triangle')})}
+}catch(e){}};
+
+/* foto juara & nomor sertifikat */
+const asli=PG.peringkat;
+PG.peringkat=()=>{const h=asli();if(!files.length||!kelasList().length)return h;
+  const d=legerData(kelasAktif()),top=d.rows.filter(r=>r.rank!==''&&r.rank<=3).sort((a,b)=>a.rank-b.rank).slice(0,9);
+  const foto=top.map(r=>{const key=kunciFoto(r),u=load(key);return`<div style="min-width:190px"><b>Juara ${r.rank}: ${esc(r.nama)}</b><br>${u?`<img src="${esc(u)}" alt="Foto ${esc(r.nama)}" style="width:80px;height:80px;border-radius:50%;border:4px solid #d9b04a"> <button data-hapus-foto="${esc(key)}">Hapus</button><br>`:''}<input type="file" accept="image/*" data-foto="${esc(key)}" aria-label="Foto ${esc(r.nama)}"></div>`}).join('');
+  return h.replace('<div id="lgV"></div>',()=>`<div class="card"><h2>📷 Foto juara (tampil di Layar Pengumuman)</h2><div class="bar">${foto}</div><small>Foto hanya tersimpan di browser ini. Mintalah izin orang tua sebelum menayangkan.</small></div>
+  <div class="card"><h2>🔢 Nomor sertifikat</h2><div class="bar"><label>Format <input data-set="ernilai-nofmt" value="${esc(load('ernilai-nofmt')||'{no}/{kode}/{tahun}')}"></label><label>Kode sekolah <input data-set="ernilai-nokode" value="${esc(load('ernilai-nokode')||kodeSekolah(d.S))}"></label><label>Mulai dari <input type="number" min="1" data-set="ernilai-noawal" value="${esc(load('ernilai-noawal')||1)}" style="width:80px"></label><button data-nomor-ulang="1">Ulangi penomoran</button></div><small>Isian format: {no}, {kode}, {bulan} (romawi), {tahun}.</small></div><div id="lgV"></div>`)};
+window.kunciFoto=r=>'ernilai-foto:'+(z0(r.nisn)||r.nama);
+const P=$('#pgX');
+P.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.set){save(t.dataset.set,t.value.trim());show(page)}
+  else if(t.dataset.foto&&t.files[0]){try{const b=await createImageBitmap(t.files[0]),m=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=360;c.getContext('2d').drawImage(b,(b.width-m)/2,(b.height-m)/2,m,m,0,0,360,360);localStorage.setItem(t.dataset.foto,JSON.stringify(c.toDataURL('image/jpeg',.85)));show(page)}catch(x){alert('Foto gagal disimpan: '+x.message)}}});
+P.addEventListener('click',e=>{const t=e.target.dataset;
+  if(t.hapusFoto){localStorage.removeItem(t.hapusFoto);show(page)}
+  else if(t.nomorUlang&&confirm('Nomor sertifikat yang sudah dibuat akan disusun ulang. Lanjutkan?')){localStorage.removeItem('ernilai-nomor');show(page)}});
 })();
 </script>
 </body>
