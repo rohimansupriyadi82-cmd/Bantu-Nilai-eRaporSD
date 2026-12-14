@@ -190,6 +190,8 @@ body.side-hide #side{display:none}
 @media print{#navbar,#sideTools{display:none!important}}
 </style>
 <style id="rombelcss">
+#rcnt{display:none!important}
+
 @media screen{
 #rbBar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 #rbBar select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-weight:600}
@@ -206,13 +208,12 @@ td[data-rb$="B"]:nth-child(2)::after{background:#fde7b0;color:#7c4a03}
 <div id="shell">
 <nav id="side"><button class="mi" data-p="beranda">🏠 Beranda</button>
 <button class="gh" type="button">🗂 Data Master<i>▾</i></button><div class="gb"><button class="mi" data-p="msekolah">🏫 Data Sekolah</button><button class="mi" data-p="mpegawai">🧑‍🏫 Data Pegawai</button><button class="mi" data-p="mdidik">🧒 Data Siswa</button><button class="mi" data-p="kelas">🗓 Data Kelas</button><button class="mi" data-p="sinkron">🔄 Sinkron Dapodik</button><button class="mi" data-p="pds">🔎 Pemeriksa Data Siswa</button></div>
-<button class="gh" type="button">📊 Penilaian<i>▾</i></button><div class="gb"><button class="mi" data-p="input">📊 Input Nilai</button><button class="mi" data-p="foto">📸 Foto Nilai</button><button class="mi" data-p="rekap">🧮 Rekap Nilai</button><button class="mi" data-p="leger">📒 Leger Nilai</button><button class="mi" data-p="peringkat">🏆 Peringkat &amp; Sertifikat</button><button class="mi" data-p="tumbuh">📈 Perkembangan Siswa</button><button class="mi" data-p="semester">📊 Antar Semester</button><button class="mi" data-p="sikap">❤️ Nilai Sikap</button><button class="mi" data-p="deskripsi">📄 Deskripsi Raport</button><button class="mi" data-p="koku">🌟 Kokurikuler</button><button class="mi" data-p="ekskul">⚽ Ekskul &amp; Kehadiran</button><button class="mi" data-p="analisis">📈 Analisis Nilai</button><button class="mi" data-p="siswa">👥 Cari Siswa (per Mapel)</button></div>
-<button class="gh" type="button">🖨 Cetak<i>▾</i></button><div class="gb"><button class="mi" data-p="cetak">🖨 Cetak Raport</button><button class="mi" data-p="cover">📕 Cetak Cover Raport</button><button class="mi" data-p="profil">🏫 Cetak Profil Sekolah</button><button class="mi" data-p="identitas">🪪 Cetak Identitas Peserta Didik</button><button class="mi" data-p="hadir">📋 Cetak Daftar Hadir</button><button class="mi" data-p="induk">📚 Cetak Buku Induk</button><button class="mi" data-p="suket">📄 Cetak Surat Keterangan</button><button class="mi" data-p="zipkelas">📦 Unduh Berkas per Kelas</button></div>
-<button class="gh" type="button">🤖 Otomasi &amp; AI<i>▾</i></button><div class="gb"><button class="mi" data-p="cek">✅ Pemeriksa Kelengkapan</button><button class="mi" data-p="ai" data-aitab="tulis">✍️ Penulis Deskripsi</button><button class="mi" data-p="ai" data-aitab="capaian">📝 Deskripsi Capaian Mapel</button><button class="mi" data-p="ai" data-aitab="insight">📈 Analisis Nilai AI</button><button class="mi" data-p="ai" data-aitab="rancang">🧩 Perancang Kokurikuler</button><button class="mi" data-p="ai" data-aitab="tanya">💬 Tanya Data</button><button class="mi" data-p="ai" data-aitab="impor">📷 Impor Pintar</button><button class="mi" data-p="ai" data-aitab="set">🔑 Pengaturan AI</button></div>
-<button class="gh" type="button">📅 Kalender<i>▾</i></button><div class="gb"><button class="mi" data-p="kaldik">📅 Kaldik Jawa Barat</button></div>
-<button class="gh" type="button">🖼 Alat Gambar<i>▾</i></button><div class="gb"><button class="mi" data-p="rembg">✂️ Hapus Background</button></div>
-<button class="gh" type="button">📄 Alat PDF<i>▾</i></button><div class="gb"><button class="mi" data-p="pdfalat">📄 Impor &amp; Konversi PDF</button></div>
-<button class="gh" type="button">⚙️ Sistem<i>▾</i></button><div class="gb"><button class="mi" data-p="pengaturan">⚙️ Pengaturan</button><button class="mi" data-p="backup">🗄 Backup Data</button><button class="mi" data-p="zipall">📦 Unduh Semua (ZIP)</button><button class="mi" data-p="bantuan">❓ Bantuan</button></div>
+<button class="gh" type="button">📝 Isi Nilai &amp; Rapor<i>▾</i></button><div class="gb"><button class="mi" data-p="input">🔢 Input Nilai</button><button class="mi" data-p="foto">📸 Foto Nilai</button><button class="mi" data-p="sikap">❤️ Nilai Sikap</button><button class="mi" data-p="deskripsi">📄 Deskripsi Raport</button><button class="mi" data-p="koku">🌟 Kokurikuler</button><button class="mi" data-p="ekskul">⚽ Ekskul &amp; Kehadiran</button></div>
+<button class="gh" type="button">📊 Hasil &amp; Analisis<i>▾</i></button><div class="gb"><button class="mi" data-p="rekap">🧮 Rekap Nilai</button><button class="mi" data-p="leger">📒 Leger Nilai</button><button class="mi" data-p="peringkat">🏆 Peringkat &amp; Sertifikat</button><button class="mi" data-p="tumbuh">📈 Perkembangan Siswa</button><button class="mi" data-p="semester">🔁 Antar Semester</button><button class="mi" data-p="analisis">📉 Analisis Nilai</button><button class="mi" data-p="siswa">👥 Cari Siswa (per Mapel)</button></div>
+<button class="gh" type="button">🖨 Cetak<i>▾</i></button><div class="gb"><button class="mi" data-p="cetak">🖨 Cetak Raport</button><button class="mi" data-p="cover">📕 Cetak Cover Raport</button><button class="mi" data-p="profil">🏛 Cetak Profil Sekolah</button><button class="mi" data-p="identitas">🪪 Cetak Identitas Peserta Didik</button><button class="mi" data-p="hadir">📋 Cetak Daftar Hadir</button><button class="mi" data-p="induk">📚 Cetak Buku Induk</button><button class="mi" data-p="suket">📜 Cetak Surat Keterangan</button></div>
+<button class="gh" type="button">🤖 Otomasi &amp; AI<i>▾</i></button><div class="gb"><button class="mi" data-p="cek">✅ Pemeriksa Kelengkapan</button><button class="mi" data-p="ai" data-aitab="tulis">✍️ Penulis Deskripsi</button><button class="mi" data-p="ai" data-aitab="capaian">🗒 Deskripsi Capaian Mapel</button><button class="mi" data-p="ai" data-aitab="insight">🧠 Analisis Nilai (AI)</button><button class="mi" data-p="ai" data-aitab="rancang">🧩 Perancang Kokurikuler</button><button class="mi" data-p="ai" data-aitab="tanya">💬 Tanya Data</button><button class="mi" data-p="ai" data-aitab="impor">📷 Impor Pintar</button></div>
+<button class="gh" type="button">🧰 Alat Bantu<i>▾</i></button><div class="gb"><button class="mi" data-p="kaldik">📅 Kaldik Jawa Barat</button><button class="mi" data-p="rembg">✂️ Hapus Background</button><button class="mi" data-p="pdfalat">📑 Impor &amp; Konversi PDF</button></div>
+<button class="gh" type="button">⚙️ Sistem<i>▾</i></button><div class="gb"><button class="mi" data-p="pengaturan">⚙️ Pengaturan</button><button class="mi" data-p="ai" data-aitab="set">🔑 Pengaturan AI</button><button class="mi" data-p="backup">🗄 Backup Data</button><button class="mi" data-p="zipkelas">📦 Unduh Berkas per Kelas</button><button class="mi" data-p="zipall">⬇️ Unduh Semua (ZIP)</button><button class="mi" data-p="bantuan">❓ Bantuan</button></div>
  <p class="slg">Pendidikan Berkualitas Untuk Masa Depan</p><p style="font-size:11px;color:#bcd4f5;margin:0 10px">Created Rohiman Supriyadi</p>
 </nav>
 <div id="cont">
@@ -606,7 +607,7 @@ const rowsS=q=>{q=q.toLowerCase();return tbl(['Nama','NISN','File','Nilai'],file
 function show(p){
   page=p;$('#pgInput').hidden=p!=='input';$('#pgX').hidden=p==='input';
   document.querySelectorAll('#side [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
-  {const g=document.querySelector(`#side .gb [data-p="${p}"]`)?.closest('.gb');document.querySelectorAll('#side .gh').forEach(h=>h.classList.toggle('on',!!g&&h.nextElementSibling===g));if(g)openG(g,true)}
+  {const g=((p==='ai'&&typeof ai!=='undefined'&&document.querySelector(`#side .gb [data-p="ai"][data-aitab="${ai.t}"]`))||document.querySelector(`#side .gb [data-p="${p}"]`))?.closest('.gb');document.querySelectorAll('#side .gh').forEach(h=>h.classList.toggle('on',!!g&&h.nextElementSibling===g));if(g)openG(g,true)}
   if(p==='input')render();else $('#pgX').innerHTML=PG[p]();
 }
 $('#side').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)show(b.dataset.p)});
@@ -1460,7 +1461,7 @@ function tanyaData(){const map={},rows=[],D=rptD();let i=0;
 const aiSel=(f,v,o)=>`<label>${o[0]}<select data-ai="${f}">${opt(o[1],String(v))}</select></label>`;
 PG.ai=()=>{
   const ks=ekKelas(),c0=aiC();if(ks.length&&!ks.includes(ko.k))ko.k=ks[0];ko.s=ko.s||String(getM().sekolah.smt);
-  const T=[['tulis','✍️ Penulis Deskripsi'],['capaian','📝 Deskripsi Capaian Mapel'],['insight','📈 Analisis Nilai AI'],['rancang','🧩 Perancang Kokurikuler'],['tanya','💬 Tanya Data'],['impor','📷 Impor Pintar'],['foto','📸 Foto Nilai'],['set','🔑 Pengaturan']],
+  const T=[['tulis','✍️ Penulis Deskripsi'],['capaian','📝 Deskripsi Capaian Mapel'],['insight','🧠 Analisis Nilai (AI)'],['rancang','🧩 Perancang Kokurikuler'],['tanya','💬 Tanya Data'],['impor','📷 Impor Pintar'],['foto','📸 Foto Nilai'],['set','🔑 Pengaturan']],
    kls=aiSel('k',ko.k,['Kelas',ks.map(k=>[k,k])]),smt=aiSel('s',ko.s,['Semester',[['1','1'],['2','2']]]);
   let b='';
   if(ai.t==='set')b=`<div class="card"><div class="fg"><label>Kode guru dari sekolah (atau API key Anthropic <i>sk-ant-</i>)<input type="password" data-ai="key" value="${esc(c0.key)}" placeholder="Ketik kode guru"></label><label>Model<input data-ai="model" value="${esc(c0.model)}"></label></div><p class="w">Key disimpan hanya di browser ini dan dikirim langsung ke Anthropic dari komputer Anda. Nama dan NISN siswa tidak dikirim: aplikasi memakai kode anonim (S1, S2, ...) lalu memasang nama kembali di sini. Fitur AI butuh internet; semua menu lainnya tetap berjalan offline.</p></div>`;
@@ -2084,7 +2085,7 @@ document.addEventListener('click',e=>{
 });
 /* Bantuan: tambahkan daftar isi panduan di bawah isi bantuan yang sudah ada */
 {const _bt=PG.bantuan;
- PG.bantuan=()=>_bt()+`<div class="card noprint"><h2>📖 Daftar panduan per menu</h2><p>Klik nama menu untuk membuka halamannya (panduan ada di bawah judul).</p><div class="gdidx">${[['Data Master',['msekolah','mpegawai','mdidik','kelas']],['Penilaian',['input','rekap','sikap','deskripsi','koku','ekskul','analisis','siswa']],['Cetak',['cetak','cover','profil','identitas']],['Otomasi & AI',['cek','ai']],['Kalender',['kaldik']],['Alat Gambar',['rembg']],['Alat PDF',['pdfalat']],['Sistem',['pengaturan','backup','zipall']]].map(([g,a])=>`<div><b>${g}</b><br>${a.map(k=>`<button type="button" data-gdgo="${k}">${GD[k].t}</button>`).join(' ')}</div>`).join('')}</div></div>`;}
+ PG.bantuan=()=>_bt()+`<div class="card noprint"><h2>📖 Daftar panduan per menu</h2><p>Klik nama menu untuk membuka halamannya (panduan ada di bawah judul).</p><div class="gdidx">${[['Data Master',['msekolah','mpegawai','mdidik','kelas']],['Isi Nilai & Rapor',['input','sikap','deskripsi','koku','ekskul']],['Hasil & Analisis',['rekap','analisis','siswa']],['Cetak',['cetak','cover','profil','identitas']],['Otomasi & AI',['cek','ai']],['Alat Bantu',['kaldik','rembg','pdfalat']],['Sistem',['pengaturan','backup','zipall']]].map(([g,a])=>`<div><b>${g}</b><br>${a.map(k=>`<button type="button" data-gdgo="${k}">${GD[k].t}</button>`).join(' ')}</div>`).join('')}</div></div>`;}
 
 /* =====================================================================
    HAPUS BACKGROUND  (menu baru: Alat Gambar › Hapus Background)
@@ -6101,7 +6102,7 @@ function recent(b){
   r=[[b.dataset.p,b.dataset.aitab||'',b.textContent.trim()]].concat(r.filter(x=>x[0]+'|'+x[1]!==key)).slice(0,4);
   store.set('ernilai-recent',JSON.stringify(r));
 }
-function drawRecent(){
+function drawRecent(){return;
   let r;try{r=JSON.parse(store.get('ernilai-recent')||'[]')}catch(e){r=[]}
   const box=$q('#rcnt');box.innerHTML='';
   if(r.length<2)return;
@@ -6320,5 +6321,237 @@ if(host)new MutationObserver(sched).observe(host,{childList:true,subtree:true,at
 sched();
 })();
 </script>
+<style id="tplcss">
+@media screen{
+#tplBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+#tplBar button{background:#fff;border:1px solid #93c5fd;color:#1e3a8a;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+#tplBar small{color:#64748b}
+#tplBox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+#tplBox h3{margin:0 0 10px;font-size:16px}
+#tplBox .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#tplBox label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px}
+#tplBox select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;min-width:140px}
+#tplBox .mp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 14px;margin:6px 0 12px}
+#tplBox .mp label{display:block;font-weight:500}
+#tplBox .info{font-size:12.5px;color:#475569;margin-top:8px;line-height:1.5}
+#tplBox .info .w{color:#92400e}
+#tplBox .go{background:#16a34a;color:#fff;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-weight:700;cursor:pointer}
+#tplBox .mini{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer}
+}
+</style>
+<script id="tpljs">
+/* Unduh template nilai (format e-Rapor) berdasarkan Data Siswa */
+(function(){
+'use strict';
+const $q=(q,r)=>(r||document).querySelector(q);
+const BASE='UEsDBBQAAAAIAHuQjl1HkkSyWwEAAPAEAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbK2Uz24CIRCH732KDdfGRXtomsbVQ22PrUntA1AYd4nAkGFc17dvdtX+S9zW6AUuzO+DD4bxtPEuq4GSxVCIUT4UGQSNxoayEG+Lp8GdyBKrYJTDAIXYQhLTydV4sY2Qssa7kApRMcd7KZOuwKuUY4TQeLdE8opTjlTKqPRKlSBvhsNbqTEwBB5wmyEm45caiKyBbK6In5WHQsjGSa7Aw24c5Y13InvYFbbsQqgYndWKLQZZB/OLOsDl0mowqNceAuddzHWbIo8CE28dpLNRKRIokyoA9i7fhR7IM1iqtePssWEIO+cELp3G28vMCVy3JlU29hH6D3S8rj5TRO3djNTGhrJH+gZp9Y64urT2ds69sqHv0g3qOWFMUsV49gagNWfADCJhBGL7de29bI0Ep8MPj6Ct/idxb7tTk2Q3nd9YP7V/5v/VapUiMK9MNpQX77jv2Yd9yO7DmnwAUEsDBBQAAAAIAHuQjl0Xtjc46QAAAEsCAAALAAAAX3JlbHMvLnJlbHOt0sFKAzEQBuC7TxHm3p1tBRHpbi9F6E1kfYAxme6GTTIhiZq+vXgQXailB+8//3wzzHZXvVPvnLKV0MG6aUFx0GJsGDt4GR5X96ByoWDISeAOTpxh199sn9lRsRLyZGNW1buQO5hKiQ+IWU/sKTcSOVTvjpI8ldxIGjGSnmlk3LTtHabfHdAvOtXBdJAO5hbUcIp8Tbccj1bzXvSb51DOjECuhYNhs4pJIqdiOYMaKI1cOjCin5LEjBRjU70DPC/aXC/6e1v0XMhQIdSS+LLnK3EJtP7PEy0TP5rq8EPS/Coyf1tw8QP9J1BLAwQUAAAACAB7kI5dhCSxVukAAAC5AgAAGgAAAHhsL19yZWxzL3dvcmtib29rLnhtbC5yZWxzrZLLasMwEEX3/Qox+1p2UkopkbMJhWxb9wOEPLZE9DCaSWv/fWkDiQMhdOHl3MU9h8tstmPw4gszuRQVVEUJAqNJrYu9gs/m7fEFBLGOrfYpooIJCbb1w+YdvWaXIlk3kBiDj6TAMg+vUpKxGDQVacA4Bt+lHDRTkXIvB20Ouke5KstnmecdUF91in2rIO/bCkQzDfif7tR1zuAumWPAyDcQknjySCAanXtkBae7GIMHeRu/WhLPFgNe6H/nKazuOawXncDqjO0HZxf7+RLz+J7M05Iy3ykfyCLyReQc/aoi8nkZefVx9Q9QSwMEFAAAAAgAe5COXWFknbSJAQAARQMAABAAAABkb2NQcm9wcy9hcHAueG1snZPBbtswEETv/QqB95iyERSFQTFo7BQ5NKgBO+l5S60swhSX4DKC1K8vJMOKnOTU2+xwMHqkSHXXNS5rMbIlX4jlIhcZekOl9cdCPB9+3HwTGSfwJTjyWIgeWdzpL2oXKWBMFjnrGue5EHVKYS0lmxob4AUF9F3jKooNJF5QPEqqKmtwS+a1QZ/kKs+/SuwS+hLLmzAVinPjuk3/W1qSGfj45dAHZKHV9xCcNZAsef1kTSSmKmUPnUGn5HxRbcns0bxGm3qdKzkf1d6Aw02koCtwjEq+GeoRYTizHdjIWrVp3aJJFDO2f7EQK5H9AcYBpxAtRAs+iXPsPIzaBU5R/6Z44hoxsZKTOcp5dq7trV6OAXv7LignEK3kNeLBJof8q9pBTJ8QL+fEI4P4jPED4uVj7+o31ATwvVZyUk/g4YhDdlI/rT/xczjQFhJeDvnaVPsaIpZbMtNPmAz12AeMzvrTPTAOO76ep5E3NfgjlpeKjwvDjXk5vwq9XC3yPM/Hi3LxlHx7APofUEsDBBQAAAAIAHuQjl0+pOMidQEAABEDAAARAAAAZG9jUHJvcHMvY29yZS54bWylks1q4zAURvd9CqPtYEt2hlCE40JTsppCoQnTrUa6TTSxfpBua/vtB8uJ07Tdzcpcf8dHvh+q73rTZu8QonZ2RcqCkQysdErb/Yrstpv8lmQRhVWidRZWZIBI7pqbWnouXYCn4DwE1BCz3rQ2culX5IDoOaVRHsCIWDgPtjftqwtGYCxc2FMv5FHsgVaMLakBFEqgoKMw97ORnJRKzkr/FtokUJJCCwYsRloWJb2wCMHEbz9IyQfSaBw8fIuew5nuo57BruuKbpHQirGSvjz+ek6r5tqOVUkgTa0klwEEutDs7NG6zmbraa7ph2zssRURH53SrxrU/fAV/4rUpzUnDaisj5pPy5yT34v1w3ZDmopVy7ys8pJt2YL/XPLy9gdjnLHxN64kF6s5nfR/2rMldYEaW2h2Nj1V9uwDCBUPAJjqmOIRVBBl0B61s02Krl4oyePbn78gcQrnQXp+hKFzQcUmNXaZxpsqEPYuDFP0abq6xc0/UEsDBBQAAAAIAHuQjl1zkXtZtgUAAKYbAAATAAAAeGwvdGhlbWUvdGhlbWUxLnhtbO1ZS28bNxC+91cQvCer1zqykXVgyVLSxk4MW0mR42iXWjLmkguSsq1bkRwLFCiaFr0U6K2Hom2ABOgl/TVuU7QpkL9Q7EMS16IcO3HRFrEO0pL7zXzz4MySq+s3jhKODojSTIoA16/WMCIilBETcYDvDfpX2hhpAyICLgUJ8IRofGP9g+uwZihJCDpKuNBrEGBqTLrmeTqkJAF9VaZEHCV8JFUCRl+VKvYiBYdMxAn3GrXaipcAExgJSEiA745GLCRokKnE61PlPU4SIozOJkKu9sKc0ZbIsdF+PfvRE93lCh0AD/AhE5E8HJAjgxEHbbpcBbiWf7C3ft2bCXGzRNaS6+efUq4UiPYbuZyKhzPBer+1em1zpr9R6F/E9Xq9bq8+05cDIAyJKG2xsa1+u96Z6rRAxeWi7m7Nr7WqeEt/cwG/2ul0/NUKvjnHtxbw7dpKa6NRwbfmeH/R/s5Gt7tSwftz/MoCvn9tdaVVxecgypnYX0Bn+ZxlZgYZSX7LCW/XarX2dAHMUZ61ugp5YZattQQeStWXwuTJBcMEMpOUjCAkAe5CMlQMMgJYI2DdKaZCvTCVcSEdKpaaAH+UgsAW5PWLH16/eIZev3h6/Oj58aOfjx8/Pn70k0PwFojYFnz13ed/ffMJ+vPZt6+efOnGaxv/24+f/vrLF26gsYEvv3r6+/OnL7/+7I/vnzjgGwqGNnzAEqLRHXKIdmUCwkVAhup8EgMKrCIBVCbgAPYMrQDvTIC7cB1SDd59xUTkAt4cP6zYukfV2DAH8DZNKsBtKXlHKqc7tzMu252xiN3kamzjdgEOXNzdE6ntjVNKEuZS2aWkYuYOB2EgJoIYlN2T+4Q4xB4wVonrNguV1HJk0AOGOsCcIRmwoXEL3WIJcJi4DBxQqMRm+z7qSO5Sv0kOqkgQMXCXSsIrYbwJYwOJ02JIuI3cAkNdRu5NVFgJuDYKREy4RL2IaO2SuasmFXNvA2futG/zSVJFKsP2XcgtkNJGbsr9LoUkddrMBLWxH+p9KTmgHWmcRshqhWRjyRmIpem+z4g5X1nfYzF1L5Dszli5SoLIaj1O+AiIKPt7pVMnTJzWtjkbKnbZtqfwDcWcxXOyWS/D/Q9b9CaMxQ4R9LJDX3bo97JDL6vli+/L81bs2XvtXE2ydOM9YpzvmQknWzpv4lpyFvUZ5/kgF5rt81Pa5aqkq+BiBfk1UtJ8zAzdo5CSANdzhliXqmONUqkDXMNLdedHVCZMMedPz5WwpsFsy6iYbtrnzZmafBRrm6iZKTgrWfPau5HVC+AZ2eq+m80/lc2zosmZQJC9TKivNApqpEPgJMriXiiYpuXCU6QpRKTMUd3pSL15xrC13xw1i221+W5sZ0mSTddaQudfQJZqC1nyFsuRi+oIHQZ41W/4GIWQBnjEwWAUJmkUYJ21KuCxCHBoSlfeWMwnHXYvy3ptqcMVilRpswmaFlL5renrGDG3v+G3sjhcjAOObnQ2K5rt+r9ohXcytWQ0IqFZMjMflvfk2BC1R6NDNORjtQtRgFvF6oqYNgFuTAcqwH6rXHjVyi+r4ORrn7I6gKcUyp7UtnJfwPPrmQ35yDLPW2L7W7rSvEBX/PfXlWzlEkGaUX70goQoQNkaDbBUhspYQUpZ2FdSmJxLSYM4mMwkxLN32Jmt5GDetwodRZOLqdllMVIsDrChipAdU/r5BmX1hv18nSoq+8zMXJ0Wv0NyQPggq96VzH+M6LSblIHIcSeT5rmqaxj3/8M7n9aSnc/p24M5Ues8e5GW1fStR8Hqu5lwzkdtw+1xwz/zozYFQ1H2FeCQqZDP97cDuUtCg2Y7SmQCfKVdlt9schjgettyLlP1z26j5iloL8n3RW4+rWA3lwT7dLq3D7bviLV/eqi9xRL1rINMPlr4M0sOH5LQbJIRjLnRxXunI6OgO/0bYksbby66/jdQSwMEFAAAAAgAe5COXQzGPV8fAgAA7AoAABQAAAB4bC9zaGFyZWRTdHJpbmdzLnhtbO2WT2/TQBDF73yKkQ8IpBInHFBVklRLKZVpca3ElPM0HuyJd9fLzm7/fHsUh4Jo2qIiJATKwZLfrGbf741XWo/3r4yGC/LCnZ0ko8EwAbKLrmJbT5KP5bsXuwlIQFuh7ixNkmuSZH/6ZCwS4MpoK5OkCcHtpaksGjIog86RvTL6c+cNBhl0vk7FecJKGqJgdPpyOHyVGmSbQLT8JdJBF22YJKPRbjIdC0/HYTpOV8/q/W6dn25UspNZUW5W5/lGTX1QMM/mn9Qde6gMZqo4nd1eKrP86FiVcHxYHs4OVKEylUNZ/IrzX9Nn6iR7q+bZRvyNgZxuZO+n97cDbPVWb/VW/y+6v29UfqRy2PvTex9gwIAWzlBzhcK3DVYX/J44XNAkcZ6E/AUlU3hah9fwnluEnDUyzNB1HuYslwht9GhrqNAzjIbDHRDW2LTYQMWONTdQxmVECwWZc9K4RI8WDFoEwSXC9arboHADjryO4Miyrdue85lhywY1jJ4/gnROGtmCIXOv/0OuO7DmXsYaH2q+SSCx6tMu0CFDRbZGC4K2xgCdCz3/7wUpucIWDElgEDLxPhwf5WbaO3DjtA4hGOIa2KFmW38nqnrIW4vfeh+BWGCDhuG4s0LuZ66VgxISQxaEzrFG7ocWSPfzMhEDOKwQ3sQ2QoG26rMVCrBGD6FP35JmH6FCjWb1Sdd+639NsP1x9P1xZMuDH+CpSJh+BVBLAwQUAAAACAB7kI5d2VTk0N8CAACaEgAADQAAAHhsL3N0eWxlcy54bWztWEtvnDAQvvdXWL43LJuH0giImlRIPTSK2q3Uq4EBrBgb2cOWza+vjFlgm027SVPtRgoXjz+Pv3kwfkBw2VaCLEEbrmRI/aMZJSBTlXFZhPT7In5/TolBJjMmlISQrsDQy+hdYHAl4FsJgKStxIWpWQohrTUY0EugFpQmpCVifeF5Ji2hYuZI1SDbSuRKVwzNkdKFZ2oNLDOWqRLefDY78yrGJY0C2VRxhYakqpEY0hn1oiBXckTOqAOiICFLJnoVPpENan4HE6BxslQSuvF71/d920uVUJroIglpHM+6x8KSVT3FNRM80dyCnjO8Yd5/tvn5fs3vOfqTQ0u+e/aW/N3Md42JgpwLMSyJY+qAKKgZImgZcyFILy9WNYwOeE7vL9qFZit/frr7BKMEz6wXxfU0ppP43L/6ZGmSzYHxVXsTzsFa15goSJTOQA9xzukaigIBOXpRoHlR2hZVba0oRFV5UZBxVijJhDWwnjGdSbqdLKRYdpvOI2XoWdXexo4zOt3OnR0noKrXfu84wylvj7EXTBSkIMQ3y/cjH/Ln0yhoc+K22M+ZLVFi62ktciF60dG4juWfsjnuKe3c8bb5Q85NW9sNEFbXYhUrt9+73k1TJaDj7siY6HAhxt5VxzH2PwpeyAqGY2ObS/7TXfL/s0vzw3PpeI8uOehWK4QUu/sJ6gZoFNQDRIRK7yDrR2x9tvnhVeCLBnLySCDzaSD+k9+I/1sg/sNA/McDYWstUirN75VEe2ilIBE0tfdL5OkUQWjxq0LmSGaU/NSsXkCLIc2ZMECJKTWXdwsV8wHznpew09ecMFT1H7PV0b1gsnZaJv4/L5PnJustMW9VdOhVREqeZSDfdqYnpW4Ye61Ftcdsef01fHLX37jpDyixH5QhvbGJEHRMcdJwgVxuueWbKMjafPMnDLJEQG8lg5w1AhcDFNJR/gIZb6oPdK11y5cKe61OHlW7r2Bv/KsU/QJQSwMEFAAAAAgAe5COXVzu7S6xAQAA9QIAAA8AAAB4bC93b3JrYm9vay54bWyNUctuGzEMvPcrBN7rXRdJ0BqWAzSp2wB9BI3rnGWJmyVCiQtJazv5+kKy3aY9RRdqRuRQHM4v957VFmMiCRqmkxYUBiuOwoOGX6vl2/egUjbBGZaAGp4wweXizXwn8XEj8qj2nmdpMBY1DBETxi1CIUPS0Oc8zJom2R69SRMZMOw9dxK9yWki8aFJQ0TjUo+YPTfv2vai8YbCUWEWX6MhXUcWr8WOHkM+iERkk0lC6mlIsJh3xLg+TKnMMHw3HjXsGRSblD85yug0nIFi2eE/RByHjyNxAeftOTSLP5PfRmXF4UFq1VO6Pz6UpBLXhLv0N79AZWymLa7MRkMLyoxZlsQZ47XJ+DnKOFTfcxwRVEcx5btiTU32FMjTc/lXZzghqNTL7otEepaQDd/ZKMyn4vJWa1dmk16Sa4yZ7P/p2Wx+FsM0XLQtqC0l2hBTftJQ74xlqubFWHVnp6hCdaE4UHFphZhvnIYpqDgjpyHeuLMqcqp02FFAVwxMzWJuDdviqWFb6j7UAxV/E4cailsHfCV+YKwrmoLqRuYrw/ZH+CrGVa86iRaXR74wpe9pEYvfUEsDBBQAAAAIAHuQjl0q+us0HgMAAHAHAAAYAAAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1srVXfb9s2EH7fX3Hgc2rLXrcugaWiRbqlWIMYsbc9n6WzRJjkceQpsvfXD5QsN4k7zMD2xvvu7rsfHykt3u+tgScKUbPL1WySKSBXcqVdnavf1j+/+UlBFHQVGnaUqwNF9b74btFx2MWGSGBvjYu5akT8zXQay4Ysxgl7cntrthwsSpxwqKfRB8KqT7JmOs+yH6cWtVMDw024hIO3W13SLZetJScDSSCDotnFRvs4su2ri/iqgJ129djPsxZvB8+Jb/b2jM/qMnDkrUxKtsfWzqe8nl6/mHNvLyOifUnfWJMtL5nLYti1/k3J1qPojTZaDj3Xs3nwnOnyibDsmW6ix5Jy5QNFCk+kwJY3n2vHATeGctWXUcWiz16GYsGtGO1oGSC21mI4fCTDXa5magQedd1IAqbFYnrKq7Qlly4pBNrm6kPvHoRCwTFyOB+TWKhM9wI8xthxqHL1af72WkHvP1aoUPB3NLoarhCU3DrJ1Vy9doEcPOWqa9iQAgqBw0oOacYo7BWwp4DCIVcbko7IKUBjuPto0O1ylaWy3N0G9rfcuWHghrvPzrdyTzFiTSfwU2J/Dvbl1lpSuT4DVmiwOTpydYfugLBhQw3YpGS726EDdPUOAZ1gQJhBhQ5mWTZR4ANbLy8IP6TY0ZOr+3/liH/2SvzyThWLdPVag7NitpieziM6L2ZZdsLnxWL6crP/sGmjo/wfi87+26L7kNOi0wUD0RXuIFJsUUNq8wpW2mCT1qWjhopcjQ7W0Dppd7AkV6JHjQ5W6GoUePCiLRpAwRYez8MO6GpYUjBtQnVSQNC9ku1XEgpjxnoJX7VbQ56ASvfesZ2Xta/gcYiyGHXzrWJHfe9e6KvWV4/qucZnWr4CYrHwQTtJZdP7qoOuvmhHMVdbNJHUV2SVHqWEltK79FjTPYZauwiGtpKrbPJOQRg+Dv1Z2PenHxRsWITtaDWEFYVkfa9gyyyjceRdkbQePHoKK/3XIDwHTU76lnNV0RZbIwpiiWnVsyxTsNWy5jsav06D/YeupOnNRPwQ+roVd27dkHt4otB/xU4/y+JvUEsDBBQAAAAIAHuQjl3NS1IieQAAAI0AAAAjAAAAeGwvd29ya3NoZWV0cy9fcmVscy9zaGVldDEueG1sLnJlbHNNzEEOwiAQAMC7ryB7F6oHY0xpb32A0Qds6NoSYZewxODvvToPmHHuOZkPVY3CHk52AEMcZI28eXg+luMVjDbkFZMwefiSwjwdxjslbFFY91jU9JxYPeytlZtzGnbKqFYKcc/pJTVjUyt1cwXDGzdy52G4uPp/gJt+UEsBAhQDFAAAAAgAe5COXUeSRLJbAQAA8AQAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAB7kI5dF7Y3OOkAAABLAgAACwAAAAAAAAAAAAAAgAGMAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAB7kI5dhCSxVukAAAC5AgAAGgAAAAAAAAAAAAAAgAGeAgAAeGwvX3JlbHMvd29ya2Jvb2sueG1sLnJlbHNQSwECFAMUAAAACAB7kI5dYWSdtIkBAABFAwAAEAAAAAAAAAAAAAAAgAG/AwAAZG9jUHJvcHMvYXBwLnhtbFBLAQIUAxQAAAAIAHuQjl0+pOMidQEAABEDAAARAAAAAAAAAAAAAACAAXYFAABkb2NQcm9wcy9jb3JlLnhtbFBLAQIUAxQAAAAIAHuQjl1zkXtZtgUAAKYbAAATAAAAAAAAAAAAAACAARoHAAB4bC90aGVtZS90aGVtZTEueG1sUEsBAhQDFAAAAAgAe5COXQzGPV8fAgAA7AoAABQAAAAAAAAAAAAAAIABAQ0AAHhsL3NoYXJlZFN0cmluZ3MueG1sUEsBAhQDFAAAAAgAe5COXdlU5NDfAgAAmhIAAA0AAAAAAAAAAAAAAIABUg8AAHhsL3N0eWxlcy54bWxQSwECFAMUAAAACAB7kI5dXO7tLrEBAAD1AgAADwAAAAAAAAAAAAAAgAFcEgAAeGwvd29ya2Jvb2sueG1sUEsBAhQDFAAAAAgAe5COXSr66zQeAwAAcAcAABgAAAAAAAAAAAAAAIABOhQAAHhsL3dvcmtzaGVldHMvc2hlZXQxLnhtbFBLAQIUAxQAAAAIAHuQjl3NS1IieQAAAI0AAAAjAAAAAAAAAAAAAACAAY4XAAB4bC93b3Jrc2hlZXRzL19yZWxzL3NoZWV0MS54bWwucmVsc1BLBQYAAAAACwALANECAABIGAAAAAA=';
+const xe=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const aman=t=>String(t).replace(/[\\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim();
+/* nama mapel seperti di e-Rapor; elemen ke-2 = pola agama siswa (khusus mapel agama) */
+const EREP=[
+ ['Pendidikan Agama Islam dan Budi Pekerti','islam'],['Pendidikan Agama Kristen dan Budi Pekerti','krist|protestan'],
+ ['Pendidikan Agama Katolik dan Budi Pekerti','katol'],['Pendidikan Agama Hindu dan Budi Pekerti','hindu'],
+ ['Pendidikan Agama Buddha dan Budi Pekerti','budd|budh'],['Pendidikan Agama Khonghucu dan Budi Pekerti','kong|konghu'],
+ ['Pendidikan Pancasila'],['Bahasa Indonesia'],['Matematika'],['Ilmu Pengetahuan Alam dan Sosial'],
+ ['Pendidikan Jasmani, Olahraga, dan Kesehatan'],['Seni Musik'],['Seni Rupa'],['Seni Teater'],['Seni Tari'],
+ ['Bahasa Inggris'],['Muatan Lokal Bahasa Daerah']];
+const lk=t=>String(t).toLowerCase().replace(/[^a-z]/g,'');
+const same=(a,b)=>{a=lk(a);b=lk(b);return a===b||(a.length>=30&&b.startsWith(a))||(b.length>=30&&a.startsWith(b))};
+const zn=x=>String(x||'').replace(/^0+/,'');
+const kelasLabel=k=>{const m=String(k).match(/(\d+)\s*([A-Za-z])?\s*$/);return m?'Kelas '+m[1]+(m[2]?' '+m[2].toUpperCase():''):String(k).trim()};
+const cellText=(f,ref)=>{const c=f.cells.get(ref);if(!c)return'';const t=c.getAttribute('t');
+  if(t==='inlineStr')return[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');
+  const v=c.getElementsByTagName('v')[0];if(!v)return'';return t==='s'?(f.ss[+v.textContent]||''):v.textContent};
+const mapelFile=f=>{const m=cellText(f,'A1').match(/RAPOR\s+(.+?)\s*,\s*KELAS/i);return m?m[1]:metaOf(f).mapel};
+
+/* kelas & siswa dari Data Siswa (cadangan: dari file nilai yang sudah diunggah) */
+function kelasData(){
+  const m=new Map();
+  getM().siswa.filter(x=>x.nama&&x.kelas).forEach(x=>{const k=kelasLabel(x.kelas);if(!m.has(k))m.set(k,[]);m.get(k).push({nama:String(x.nama).trim(),nisn:String(x.nisn||'').trim(),agama:String(x.agama||'')})});
+  files.forEach(f=>{const k=klsOf(f);if(!k||k==='Lainnya'||m.size&&[...m.keys()].some(x=>nk(x)===nk(k)))return;
+    const a=[];f.students.forEach(s=>a.push({nama:s.nama,nisn:s.nisn,agama:''}));m.set(kelasLabel(k),a)});
+  return m;
+}
+const filesOf=k=>files.filter(f=>nk(klsOf(f))===nk(k));
+
+/* ----- bangun lembar ----- */
+const colL=n=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26|0}return s};
+const E=(r,st)=>`<c r="${r}" s="${st}"/>`;
+const T=(r,st,t)=>`<c r="${r}"${st===''?'':` s="${st}"`} t="inlineStr"><is><t xml:space="preserve">${xe(t)}</t></is></c>`;
+const SH=(r,st,i)=>`<c r="${r}" s="${st}" t="s"><v>${i}</v></c>`;
+const N=(r,st,v)=>`<c r="${r}" s="${st}"><v>${v}</v></c>`;
+const AUTO=(r,st,v)=>v===''||v==null?E(r,st):/^\d+$/.test(String(v))&&String(v).length<10?N(r,st,v):T(r,st,v);
+let base=null;
+async function loadBase(){if(!base)base=await JSZip.loadAsync(BASE,{base64:true});return base}
+function sheetXml(src,o){
+  const k=o.tps.length,cR=8+k,cT=9+k,cV=10+k,L=colL(cR),M=colL(cT),V=colL(cV),last=colL(7+k),AZ=52;
+  const pre=src.slice(0,src.indexOf('<dimension')),tail=src.slice(src.indexOf('</dataValidations>')+'</dataValidations>'.length);
+  const prot=(src.match(/<sheetProtection[^>]*\/>/)||[''])[0];
+  const dvs=[...src.matchAll(/<dataValidation .*?<\/dataValidation>/gs)].map(x=>x[0]);
+  const fill=(row,from)=>{let h='';for(let c=from;c<=AZ;c++)h+=E(colL(c)+row,4);return h};
+  const n=o.students.length,endS=6+n,foot0=endS+2;
+  let rows='';
+  rows+=`<row r="1" spans="1:52">${T('A1',3,o.title)}${AUTO('B1',4,o.b1)}${fill(1,3)}</row>`;
+  rows+=`<row r="2" spans="1:52">${E('A2',4)}${AUTO('B2',4,o.b2)}${AUTO('C2',4,o.c2)}${AUTO('D2',4,o.d2)}${fill(2,5)}</row>`;
+  let r3=SH('A3',5,2)+SH('B3',5,3)+SH('C3',5,3)+SH('D3',5,3)+SH('E3',5,4)+SH('F3',5,5)+SH('G3',5,6)+SH('H3',5,7);
+  for(let c=9;c<=7+k;c++)r3+=E(colL(c)+3,5);
+  r3+=SH(L+'3',5,20)+E(M+'3',5)+E(V+'3',5);
+  rows+=`<row r="3" spans="1:52" customHeight="1" ht="25">${r3}${fill(3,cV+1)}</row>`;
+  const hdr=(r,fn)=>{let h='';for(let c=1;c<=6;c++)h+=E(colL(c)+r,6);h+=E('G'+r,10);o.tps.forEach((t,i)=>{h+=fn(colL(8+i)+r,t)});return h};
+  rows+=`<row r="4" spans="1:52" customHeight="1" ht="0">${hdr(4,(ref,t)=>t.id?T(ref,10,t.id):E(ref,10))}${E(L+'4',6)}${E(M+'4',6)}${E(V+'4',6)}${fill(4,cV+1)}</row>`;
+  rows+=`<row r="5" spans="1:52" customHeight="1" ht="0">${hdr(5,(ref,t)=>t.text?T(ref,10,t.text):E(ref,10))}${E(L+'5',6)}${E(M+'5',6)}${E(V+'5',6)}${fill(5,cV+1)}</row>`;
+  rows+=`<row r="6" spans="1:52">${hdr(6,(ref,t)=>T(ref,10,t.kode))}${SH(L+'6',6,21)}${SH(M+'6',6,22)}${SH(V+'6',6,23)}${fill(6,cV+1)}</row>`;
+  let dv='',cnt=0;
+  o.students.forEach((s,i)=>{
+    const r=7+i;
+    let h=N('A'+r,7,i+1)+AUTO('B'+r,7,s.b)+AUTO('C'+r,7,s.c)+N('D'+r,7,1)+T('E'+r,7,s.nisn)+T('F'+r,7,s.nama)+E('G'+r,11);
+    for(let c=8;c<=7+k;c++)h+=E(colL(c)+r,11);
+    h+=`<c r="${L}${r}" s="8"><f>COUNTIF(H${r}:${last}${r},"R")</f><v>0</v></c><c r="${M}${r}" s="8"><f>COUNTIF(H${r}:${last}${r},"T")</f><v>0</v></c>`+
+       `<c r="${V}${r}" s="9" t="str"><f>IF(G${r}="","",IF(G${r}=100,IF(${L}${r}&gt;0,"Tidak Valid",IF((${L}${r}+${M}${r})&gt;0,"Valid","Tidak Valid")),IF(${L}${r}=0,"Tidak Valid",IF((${L}${r}+${M}${r})&gt;0,"Valid","Tidak Valid"))))</f><v></v></c>`;
+    rows+=`<row r="${r}" spans="1:52" customHeight="1" ht="20">${h}${fill(r,cV+1)}</row>`;
+    dv+=dvs[0].replace('sqref="G7"',`sqref="G${r}"`);cnt++;
+    for(let c=8;c<=7+k;c++){dv+=dvs[1].replace('sqref="H7"',`sqref="${colL(c)}${r}"`);cnt++}
+  });
+  /* keterangan di bawah: daftar TP + catatan validasi (sama seperti contoh e-Rapor) */
+  let rr=foot0;
+  const row1=(st,cell)=>{rows+=`<row r="${rr}" spans="1:52">${cell}</row>`;rr++};
+  row1(1,SH('A'+rr,1,108));
+  o.tps.forEach(t=>row1('',T('A'+rr,'',' > '+t.kode+(t.text?' : '+t.text:''))));
+  row1(2,SH('A'+rr,2,113));
+  [114,115,116,117].forEach(i=>row1('',`<c r="A${rr}" t="s"><v>${i}</v></c>`));
+  const lastRow=rr-1;
+  const cols=`<cols><col min="1" max="1" width="5" customWidth="true" style="0"/><col min="2" max="2" width="0" customWidth="true" style="0"/><col min="3" max="3" width="0" customWidth="true" style="0"/><col min="4" max="4" width="0" customWidth="true" style="0"/><col min="5" max="5" width="13" customWidth="true" style="0"/><col min="6" max="6" width="29.421" customWidth="true" style="0"/><col min="7" max="7" width="17.71" customWidth="true" style="0"/><col min="8" max="${7+k}" width="10" customWidth="true" style="0"/><col min="${cR}" max="${cT}" width="0" customWidth="true" style="0"/><col min="${cV}" max="${cV}" width="15" customWidth="true" style="0"/></cols>`;
+  return pre+`<dimension ref="A1:AZ${lastRow}"/><sheetViews><sheetView tabSelected="1" workbookViewId="0" showGridLines="true" showRowColHeaders="1"><selection activeCell="G7" sqref="G7"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="14.4" outlineLevelRow="0" outlineLevelCol="0"/>${cols}<sheetData>${rows}</sheetData>${prot}`+
+   `<mergeCells count="9"><mergeCell ref="A3:A6"/><mergeCell ref="B3:B6"/><mergeCell ref="C3:C6"/><mergeCell ref="D3:D6"/><mergeCell ref="E3:E6"/><mergeCell ref="F3:F6"/><mergeCell ref="G3:G6"/><mergeCell ref="H3:${last}3"/><mergeCell ref="${L}3:${V}3"/></mergeCells>`+
+   `<dataValidations count="${cnt}">${dv}</dataValidations>`+tail;
+}
+async function buatXlsx(o){
+  const z=await loadBase(),src=await z.file('xl/worksheets/sheet1.xml').async('string');
+  const out=new JSZip();
+  for(const [name,f] of Object.entries(z.files)){if(f.dir)continue;out.file(name,name==='xl/worksheets/sheet1.xml'?sheetXml(src,o):await f.async('uint8array'))}
+  return out.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+/* ----- data per kelas & mapel ----- */
+const CK='ernilai-erapor-id';
+const cache=()=>{try{return JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){return{}}};
+/* simpan ID siswa & TP dari file e-Rapor asli yang diunggah, supaya tetap ada setelah halaman dimuat ulang */
+function harvest(f){
+  try{
+    const kl=klsOf(f);if(!kl||kl==='Lainnya')return;
+    const key=nk(kelasLabel(kl)),c=cache(),o=c[key]||(c[key]={s:{},tp:{}});
+    o.kelas=kelasLabel(kl);o.s=o.s||{};o.tp=o.tp||{};
+    [['b1','B1'],['b2','B2'],['c2','C2'],['d2','D2']].forEach(([n,r])=>{const v=cellText(f,r);if(v)o[n]=v});
+    f.students.forEach(s=>{const b=cellText(f,'B'+s.r),cc=cellText(f,'C'+s.r);if(b||cc)o.s[zn(s.nisn)||'n:'+lk(s.nama)]=[s.nisn,s.nama,b,cc]});
+    const mp=mapelFile(f);o.tp[lk(mp)]={mapel:mp,tps:f.tps.map(t=>({id:t.id,text:t.text,kode:t.kode}))};
+    localStorage.setItem(CK,JSON.stringify(c));
+  }catch(e){console.error(e)}
+}
+if(typeof readFile==='function'){const rf0=readFile;window.readFile=async function(){const f=await rf0.apply(this,arguments);harvest(f);return f}}
+files.forEach(harvest);
+function idInfo(kelas){
+  const c=cache()[nk(kelas)]||{},map=new Map();
+  Object.values(c.s||{}).forEach(([nisn,nama,b,cc])=>{const v=[b,cc];if(nisn)map.set(zn(nisn),v);map.set('n:'+lk(nama),v)});
+  return{b1:c.b1||'',b2:c.b2||'',c2:c.c2||'',d2:c.d2||'',map,nFile:Object.keys(c.s||{}).length,tp:c.tp||{}};
+}
+function tpOf(kelas,mapel){
+  const t=Object.values((cache()[nk(kelas)]||{}).tp||{}).find(v=>same(v.mapel,mapel));
+  return t?t.tps:null;
+}
+const idDari=(info,s)=>info.map.get(zn(s.nisn))||info.map.get('n:'+lk(s.nama))||null;
+function siswaMapel(list,idx){
+  const pola=EREP[idx][1];if(!pola)return list;
+  if(!list.some(s=>s.agama))return list;
+  const re=new RegExp(pola,'i');return list.filter(s=>re.test(s.agama));
+}
+function dataFor(kelas,list,idx,info){
+  const mapel=EREP[idx][0],ss=siswaMapel(list,idx).slice().sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
+  const tps=tpOf(kelas,mapel)||[1,2,3,4].map(i=>({id:'',text:'',kode:'TP.'+i}));
+  return{title:`FORMAT IMPORT NILAI RAPOR  ${mapel.toUpperCase()} , KELAS  ${kelas.toUpperCase()} `,
+    b1:info.b1,b2:info.b2,c2:info.c2,d2:info.d2,tps,
+    students:ss.map(s=>{const v=idDari(info,s)||['',''];return{b:v[0],c:v[1],nisn:s.nisn,nama:s.nama.toUpperCase()}})};
+}
+const fileName=(kelas,mapel)=>`f_nilai_ ${kelas} _${mapel.replace(/,/g,'').replace(/\s+/g,'_').slice(0,39)}.xlsx`;
+const simpan=(blob,name)=>{if(typeof dl==='function')return dl(blob,name);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+
+/* ----- tampilan ----- */
+const host=$q('#pgInput'),drop=$q('#drop');if(!host||!drop)return;
+const bar=document.createElement('div');bar.id='tplBar';
+bar.innerHTML='<button type="button" id="tplBtn" aria-expanded="false">📥 Unduh template nilai (format e-Rapor)</button><small>Dibuat dari Data Siswa · pilih kelas &amp; mata pelajaran</small>';
+const box=document.createElement('div');box.id='tplBox';box.hidden=true;
+box.innerHTML='<h3>📥 Unduh template nilai</h3><div class="row"><label>🏫 Kelas <select id="tplKelas"></select></label><span id="tplJml"></span></div><div class="mp" id="tplMp"></div><div class="row"><button type="button" class="mini" id="tplAll">Pilih semua</button><button type="button" class="mini" id="tplNone">Kosongkan</button><button type="button" class="go" id="tplGo">⬇ Unduh</button></div><div class="info" id="tplInfo"></div>';
+host.insertBefore(bar,drop);host.insertBefore(box,drop);
+const sel=$q('#tplKelas'),mp=$q('#tplMp'),info=$q('#tplInfo');
+let KD=new Map();
+function drawMapel(){
+  const k=sel.value,list=KD.get(k)||[],prev=new Set([...mp.querySelectorAll('input:checked')].map(x=>x.value));
+  mp.innerHTML=EREP.map((e,i)=>{const n=siswaMapel(list,i).length,ag=!!e[1]&&list.some(s=>s.agama);
+    return `<label><input type="checkbox" value="${i}"${prev.has(String(i))?' checked':''}> ${xe(e[0])}${ag?` <small>(${n} siswa)</small>`:''}${tpOf(k,e[0])?'':' <small class="w">(TP e-Rapor belum ada)</small>'}</label>`}).join('');
+  $q('#tplJml').textContent=list.length?list.length+' siswa di '+k:'';
+  const f=idInfo(k),tanpa=list.filter(x=>!idDari(f,x)).length;
+  info.innerHTML=!list.length?'<span class="w">Belum ada siswa untuk kelas ini. Isi dulu di menu Data Siswa.</span>':
+    !f.nFile?'<span class="w">ID siswa dan TP e-Rapor untuk kelas ini belum tersimpan, jadi kolom ID dan TP di template kosong dan belum bisa diimpor ke e-Rapor. Unggah satu file template asli kelas ini di bawah (sekali saja); setelah itu ID tersimpan dan unduhan terisi otomatis.</span>':
+    tanpa?`ID e-Rapor tersimpan. <span class="w">${tanpa} dari ${list.length} siswa belum ada di file e-Rapor kelas ini (kolom ID kosong). Cek menu Sinkron Dapodik.</span>`:
+    `ID e-Rapor semua ${list.length} siswa tersimpan. Mapel yang bertanda "TP e-Rapor belum ada" perlu diunggah file aslinya sekali dulu.`;
+}
+function fillKelas(){
+  KD=kelasData();const ks=[...KD.keys()].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})),prev=sel.value;
+  sel.innerHTML=ks.length?ks.map(x=>`<option value="${xe(x)}">${xe(x)}</option>`).join(''):'<option value="">(Data Siswa kosong)</option>';
+  if(ks.includes(prev))sel.value=prev;
+  drawMapel();
+}
+$q('#tplBtn').addEventListener('click',()=>{box.hidden=!box.hidden;$q('#tplBtn').setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden)fillKelas()});
+sel.addEventListener('change',drawMapel);
+sel.addEventListener('focus',()=>{const p=sel.value;fillKelas();if(sel.querySelector(`option[value="${p}"]`))sel.value=p});
+$q('#tplAll').addEventListener('click',()=>mp.querySelectorAll('input').forEach(x=>x.checked=true));
+$q('#tplNone').addEventListener('click',()=>mp.querySelectorAll('input').forEach(x=>x.checked=false));
+$q('#tplGo').addEventListener('click',async()=>{
+  const k=sel.value,pil=[...mp.querySelectorAll('input:checked')].map(x=>+x.value),list=KD.get(k)||[];
+  if(!k||!list.length){info.innerHTML='<span class="w">Pilih kelas yang sudah punya data siswa.</span>';return}
+  if(!pil.length){info.innerHTML='<span class="w">Centang minimal satu mata pelajaran.</span>';return}
+  const go=$q('#tplGo');go.disabled=true;go.textContent='Menyiapkan...';
+  try{
+    const f=idInfo(k),out=[];
+    for(const i of pil){const o=dataFor(k,list,i,f);if(!o.students.length)continue;out.push([fileName(k,EREP[i][0]),await buatXlsx(o)])}
+    if(!out.length)info.innerHTML='<span class="w">Tidak ada siswa yang cocok (periksa kolom Agama di Data Siswa).</span>';
+    else if(out.length===1)simpan(out[0][1],out[0][0]);
+    else{const z=new JSZip();out.forEach(([n,b])=>z.file(n,b));simpan(await z.generateAsync({type:'blob'}),'template_nilai_'+aman(k).replace(/ /g,'_')+'.zip')}
+  }catch(e){info.innerHTML='<span class="w">Gagal membuat template: '+xe(e.message||e)+'</span>'}
+  go.disabled=false;go.textContent='⬇ Unduh';
+});
+/* ===== Sinkron Dapodik: sumber data siswa hanya dari Data Siswa ===== */
+const groupKelas=()=>{const m=new Map();getM().siswa.filter(x=>x.nama).forEach(x=>{const k=x.kelas?kelasLabel(x.kelas):'Tanpa kelas';if(!m.has(k))m.set(k,[]);m.get(k).push(x)});
+  return[...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],'id',{numeric:true}))};
+function laporan(){
+  const C=cache();
+  return groupKelas().map(([k,l])=>{
+    const c=C[nk(k)],info=idInfo(k),hit=new Set();
+    l.forEach(x=>{if(idDari(info,x))hit.add(x)});
+    const ada=Object.values((c&&c.s)||{}),
+      miss=l.filter(x=>!hit.has(x)),
+      extra=ada.filter(([nisn,nama])=>!l.some(x=>(nisn&&x.nisn&&zn(x.nisn)===zn(nisn))||lk(x.nama)===lk(nama)));
+    return{k,l,n:l.length,L:l.filter(x=>/^l/i.test(x.jk||'')).length,P:l.filter(x=>/^p/i.test(x.jk||'')).length,
+      nisn:l.filter(x=>x.nisn).length,id:hit.size,mapel:c?Object.keys(c.tp||{}).length:0,has:!!c,miss,extra}});
+}
+PG.sinkron=()=>{
+  const R=laporan(),tot=R.reduce((a,r)=>a+r.n,0);
+  const st=r=>!r.has?'<span class="chip o">Belum ada file e-Rapor</span>':(r.miss.length||r.extra.length)?'<span class="chip o">Perlu dicek</span>':'<span class="chip g">✔ Cocok</span>';
+  const det=R.filter(r=>r.has&&(r.miss.length||r.extra.length)).map(r=>`<details class="card"><summary><b>${xe(r.k)}</b>: ${r.miss.length} siswa Data Siswa belum ada di e-Rapor, ${r.extra.length} siswa e-Rapor belum ada di Data Siswa</summary>
+    ${r.miss.length?`<p><b>Ada di Data Siswa, tidak ada di file e-Rapor:</b> ${r.miss.map(x=>xe(x.nama)).join(', ')}</p>`:''}
+    ${r.extra.length?`<p><b>Ada di file e-Rapor, tidak ada di Data Siswa:</b> ${r.extra.map(x=>xe(x[1])).join(', ')}</p>`:''}
+    <p class="w">Periksa penulisan nama/NISN di Data Siswa agar sama dengan e-Rapor, atau tambahkan siswanya.</p></details>`).join('');
+  return hd('Sinkron Dapodik')+`<div class="card"><p>Data siswa <b>hanya bersumber dari Data Siswa</b> (Data Master). Semua menu (Input Nilai, Rapor, Leger, Cetak, template nilai) membaca data yang sama, jadi tidak ada data ganda atau bentrok. Untuk memasukkan data dari Dapodik, gunakan <b>Data Master › Data Siswa › Import Excel</b>.</p>
+  <div class="bar"><span class="chip b">${tot} siswa</span><span class="chip b">${R.length} kelas</span><span class="sp"></span><button type="button" id="syDb">🗂 Buka Data Siswa</button><button type="button" id="syPds">🔎 Pemeriksa Data Siswa</button><button type="button" id="syRun" class="bb">🔄 Sinkronkan &amp; periksa</button></div></div>`+
+  (R.length?tbl(['Kelas','Siswa','L','P','NISN terisi','ID e-Rapor cocok','Mapel (TP) tersimpan','Status'],R.map(r=>`<tr><td>${xe(r.k)}</td><td class="c">${r.n}</td><td class="c">${r.L}</td><td class="c">${r.P}</td><td class="c">${r.nisn}/${r.n}</td><td class="c">${r.has?r.id+'/'+r.n:'-'}</td><td class="c">${r.mapel}</td><td>${st(r)}</td></tr>`).join(''),[16,8,6,6,12,16,16,20]):'<div class="card">Belum ada data siswa. Isi atau impor di <b>Data Master › Data Siswa</b>.</div>')+det+
+  `<div class="card"><p class="w">Kolom "ID e-Rapor" dan "Mapel (TP)" terisi dari file template asli e-Rapor yang pernah diunggah di <b>Input Nilai</b>. ID dan TP dibuat oleh e-Rapor, sehingga file nilai baru hanya bisa diimpor bila ID-nya sudah tersimpan di sini. Cukup unggah sekali per kelas.</p><button type="button" id="syClr" class="mini">Hapus ID e-Rapor tersimpan</button></div>`;
+};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#syDb,#syPds,#syRun,#syClr');if(!t)return;
+  const go=p=>{const b=document.querySelector(`#side [data-p="${p}"]`);if(b)b.click();else show(p)};
+  if(t.id==='syDb')go('mdidik');else if(t.id==='syPds')go('pds');
+  else if(t.id==='syRun'){files.forEach(harvest);show('sinkron')}
+  else if(t.id==='syClr'&&confirm('Hapus semua ID e-Rapor yang tersimpan? Template nilai akan kosong ID sampai file asli diunggah lagi.')){try{localStorage.removeItem(CK)}catch(x){}show('sinkron')}});
+})();
+</script>
+
 </body>
 </html>
