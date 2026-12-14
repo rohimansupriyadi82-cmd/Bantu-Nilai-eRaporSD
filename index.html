@@ -160,7 +160,7 @@ td input[data-mt="siswa"]{min-width:96px}td input[data-mt="siswa"][data-f="nama"
 <div id="shell">
 <nav id="side"><button class="mi" data-p="beranda">🏠 Beranda</button>
 <button class="gh" type="button">🗂 Data Master<i>▾</i></button><div class="gb"><button class="mi" data-p="msekolah">🏫 Data Sekolah</button><button class="mi" data-p="mpegawai">🧑‍🏫 Data Pegawai</button><button class="mi" data-p="mdidik">🧒 Data Siswa</button><button class="mi" data-p="kelas">🗓 Data Kelas</button><button class="mi" data-p="sinkron">🔄 Sinkron Dapodik</button><button class="mi" data-p="pds">🔎 Pemeriksa Data Siswa</button></div>
-<button class="gh" type="button">📊 Penilaian<i>▾</i></button><div class="gb"><button class="mi" data-p="input">📊 Input Nilai</button><button class="mi" data-p="rekap">🧮 Rekap Nilai</button><button class="mi" data-p="leger">📒 Leger Nilai</button><button class="mi" data-p="peringkat">🏆 Peringkat &amp; Sertifikat</button><button class="mi" data-p="tumbuh">📈 Perkembangan Siswa</button><button class="mi" data-p="semester">📊 Antar Semester</button><button class="mi" data-p="sikap">❤️ Nilai Sikap</button><button class="mi" data-p="deskripsi">📄 Deskripsi Raport</button><button class="mi" data-p="koku">🌟 Kokurikuler</button><button class="mi" data-p="ekskul">⚽ Ekskul &amp; Kehadiran</button><button class="mi" data-p="analisis">📈 Analisis Nilai</button><button class="mi" data-p="siswa">👥 Cari Siswa (per Mapel)</button></div>
+<button class="gh" type="button">📊 Penilaian<i>▾</i></button><div class="gb"><button class="mi" data-p="input">📊 Input Nilai</button><button class="mi" data-p="foto">📸 Foto Nilai</button><button class="mi" data-p="rekap">🧮 Rekap Nilai</button><button class="mi" data-p="leger">📒 Leger Nilai</button><button class="mi" data-p="peringkat">🏆 Peringkat &amp; Sertifikat</button><button class="mi" data-p="tumbuh">📈 Perkembangan Siswa</button><button class="mi" data-p="semester">📊 Antar Semester</button><button class="mi" data-p="sikap">❤️ Nilai Sikap</button><button class="mi" data-p="deskripsi">📄 Deskripsi Raport</button><button class="mi" data-p="koku">🌟 Kokurikuler</button><button class="mi" data-p="ekskul">⚽ Ekskul &amp; Kehadiran</button><button class="mi" data-p="analisis">📈 Analisis Nilai</button><button class="mi" data-p="siswa">👥 Cari Siswa (per Mapel)</button></div>
 <button class="gh" type="button">🖨 Cetak<i>▾</i></button><div class="gb"><button class="mi" data-p="cetak">🖨 Cetak Raport</button><button class="mi" data-p="cover">📕 Cetak Cover Raport</button><button class="mi" data-p="profil">🏫 Cetak Profil Sekolah</button><button class="mi" data-p="identitas">🪪 Cetak Identitas Peserta Didik</button><button class="mi" data-p="hadir">📋 Cetak Daftar Hadir</button><button class="mi" data-p="induk">📚 Cetak Buku Induk</button><button class="mi" data-p="suket">📄 Cetak Surat Keterangan</button><button class="mi" data-p="zipkelas">📦 Unduh Berkas per Kelas</button></div>
 <button class="gh" type="button">🤖 Otomasi &amp; AI<i>▾</i></button><div class="gb"><button class="mi" data-p="cek">✅ Pemeriksa Kelengkapan</button><button class="mi" data-p="ai">🤖 Asisten AI</button></div>
 <button class="gh" type="button">📅 Kalender<i>▾</i></button><div class="gb"><button class="mi" data-p="kaldik">📅 Kaldik Jawa Barat</button></div>
@@ -176,7 +176,7 @@ td input[data-mt="siswa"]{min-width:96px}td input[data-mt="siswa"][data-f="nama"
   <div id="msg"></div>
   <div id="app" hidden>
     <div id="tabs"></div>
-    <div class="bar2"><button id="bAuto" class="bb">⟳ Terapkan aturan TP</button><button id="bImp" class="bg">⊕ Import NISN + Nilai</button><button id="bSet" class="bp">⚙ Pengaturan aturan TP</button><span class="sp"></span><button id="bExp" class="bg">📗 Ekspor file ini</button><button id="bZip" class="bb">🗜 Ekspor semua (ZIP)</button></div>
+    <div class="bar2"><button id="bAuto" class="bb">⟳ Terapkan aturan TP</button><button id="bImp" class="bg">⊕ Import NISN + Nilai</button><button id="bFoto" class="bg" title="Foto kertas nilai, AI memasukkan angkanya">📸 Foto Nilai</button><button id="bSet" class="bp">⚙ Pengaturan aturan TP</button><span class="sp"></span><button id="bExp" class="bg">📗 Ekspor file ini</button><button id="bZip" class="bb">🗜 Ekspor semua (ZIP)</button></div>
     <div class="card" id="nmCard"><h2>📝 Nama file ekspor (untuk diimpor ke e-Rapor)</h2>
       <div class="bar"><label>Kelas <input id="nmKelas" placeholder="Kelas 1 A" size="12"></label><label>Mata pelajaran <select id="nmMapel"></select></label><button id="nmBuat" class="bb">Buat nama</button><button id="nmAsli">Kembalikan nama asli</button></div>
       <input id="nmOut" aria-label="Nama file hasil ekspor" spellcheck="false">
@@ -566,7 +566,7 @@ function fillNm(f){
   if(f.outName==null)f.outName=load('ernilai-nm:'+f.name)||f.name;
   const m=f.outName.match(/^f_nilai_\s*(.+?)\s*_(.+?)(\.xlsx)?$/i);
   $('#nmKelas').value=m?m[1]:'';
-  const mp=m?m[2].replace(/_/g,' '):'';
+  const mp=m?m[2].replace(/_/g,' ').replace(/\s+/g,' ').trim():'';
   $('#nmMapel').value=MAPEL.includes(mp)?mp:'';
   $('#nmOut').value=f.outName;
 }
@@ -587,7 +587,7 @@ const nk=x=>String(x||'').toLowerCase().replace(/kelas|\s+/g,'');
 const z0=x=>String(x||'').replace(/^0+/,'');
 const mIdx=m=>{const x=MAPEL.indexOf(m);return x<0?99:x};
 const metaOf=f=>{
-  for(const n of [f.outName,f.name]){const m=(n||'').match(/^f_nilai_\s*(.+?)\s*_(.+?)(\.xlsx)?$/i);if(m)return{kelas:m[1].trim(),mapel:m[2].replace(/_/g,' ')}}
+  for(const n of [f.outName,f.name]){const m=(n||'').match(/^f_nilai_\s*(.+?)\s*_(.+?)(\.xlsx)?$/i);if(m)return{kelas:m[1].trim(),mapel:m[2].replace(/_/g,' ').replace(/\s+/g,' ').trim()}}
   const m=(f.title||'').match(/RAPOR\s+(.+?),\s*KELAS\s+(?:KELAS\s+)?(\d+\s*\w?)/i);
   if(m)return{kelas:'Kelas '+m[2].trim().toUpperCase(),mapel:m[1].trim().toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/ Dan /g,' dan ')};
   return{kelas:'',mapel:f.name.replace(/\.xlsx$/i,'')};
@@ -1245,9 +1245,32 @@ $('#side').addEventListener('click',e=>{const h=e.target.closest('.gh');if(h)ope
 /* ---------- Otomasi & AI ---------- */
 const aiC=()=>({key:'',model:'claude-sonnet-5-5',...(load('ernilai-ai')||{})});
 async function aiCall(sys,usr,max){
-  const c=aiC();if(!c.key)throw new Error('API key belum diisi (Asisten AI › Pengaturan).');
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:c.model,max_tokens:max||4000,system:sys,messages:[{role:'user',content:usr}]})});
-  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));return j.content.map(x=>x.text||'').join('');
+  const c=aiC();c.key=String(c.key||'').replace(/^["'\s]+|["'\s]+$/g,'');if(!c.key)throw new Error('API key belum diisi (Asisten AI › Pengaturan).');
+  if(!/^sk-ant/i.test(c.key)){
+    const parts=(Array.isArray(usr)?usr:[{type:'text',text:usr}]).map(x=>x.type==='text'?{text:x.text}:{inline_data:{mime_type:x.source.media_type,data:x.source.data}}),
+      body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:Math.max(max||4000,8192)}}),
+      L=[...(/^gemini/i.test(c.model)?[c.model]:[]),'gemini-3.7-flash','gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite'];let err;
+    const BUSY=/high demand|overloaded|unavailable|try again|quota|rate|exhausted|busy/i,sleep=t=>new Promise(r=>setTimeout(r,t));let busy=false;
+    for(let round=0;round<5;round++){busy=false;
+      for(const md of L){
+        let r,j;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${md}:generateContent?key=${encodeURIComponent(c.key)}`,{method:'POST',headers:{'content-type':'application/json'},body});j=await r.json().catch(()=>({}))}catch(x){err=x.message;busy=true;continue}
+        if(!r.ok){err=j.error?.message||('HTTP '+r.status);
+          if(r.status===404||/no longer available|not found|not supported|deprecated|no longer/i.test(err))continue;
+          if([429,500,502,503,504].includes(r.status)||BUSY.test(err)){busy=true;continue}
+          throw new Error(err)}
+        const t=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
+        if(!t){err='Respons kosong dari Gemini ('+(j.candidates?.[0]?.finishReason||j.promptFeedback?.blockReason||'?')+')';busy=true;continue}
+        return t}
+      if(!busy)break;
+      const mm=document.querySelector('#aiMsg');if(mm)mm.textContent=`Server AI sedang sibuk, mencoba lagi (${round+1}/5)...`;
+      await sleep(3000*(round+1))}
+    throw new Error(busy?'Server AI (Gemini) sedang penuh/sibuk. Sudah dicoba otomatis beberapa kali. Tunggu 1-5 menit lalu klik Baca lagi, atau ganti model/key di Asisten AI › Pengaturan. ('+err+')':(err||'Tidak ada model Gemini yang tersedia untuk key ini.'))}
+  let r,j;for(let n=0;n<4;n++){
+    r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:c.model,max_tokens:max||4000,system:sys,messages:[{role:'user',content:usr}]})});
+    j=await r.json().catch(()=>({}));
+    if(r.ok||![429,500,502,503,504,529].includes(r.status))break;
+    const mm=document.querySelector('#aiMsg');if(mm)mm.textContent=`Server AI sedang sibuk, mencoba lagi (${n+1}/4)...`;await new Promise(z=>setTimeout(z,3000*(n+1)))}
+  if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));return j.content.map(x=>x.text||'').join('');
 }
 const aiJ=t=>JSON.parse(t.replace(/```json|```/g,'').trim().replace(/^[^{\[]*/,''));
 const prog=p=>`<div style="background:#dbe7f7;border-radius:99px;height:10px;min-width:120px"><i style="display:block;height:10px;border-radius:99px;background:${p>=90?'#16a34a':p>=60?'#f59e0b':'#dc2626'};width:${p}%"></i></div>`;
@@ -1304,11 +1327,11 @@ function tanyaData(){const map={},rows=[],D=rptD();let i=0;
 const aiSel=(f,v,o)=>`<label>${o[0]}<select data-ai="${f}">${opt(o[1],String(v))}</select></label>`;
 PG.ai=()=>{
   const ks=ekKelas(),c0=aiC();if(ks.length&&!ks.includes(ko.k))ko.k=ks[0];ko.s=ko.s||String(getM().sekolah.smt);
-  const T=[['tulis','✍️ Penulis Deskripsi'],['capaian','📝 Deskripsi Capaian Mapel'],['insight','📈 Analisis Nilai AI'],['rancang','🧩 Perancang Kokurikuler'],['tanya','💬 Tanya Data'],['impor','📷 Impor Pintar'],['set','🔑 Pengaturan']],
+  const T=[['tulis','✍️ Penulis Deskripsi'],['capaian','📝 Deskripsi Capaian Mapel'],['insight','📈 Analisis Nilai AI'],['rancang','🧩 Perancang Kokurikuler'],['tanya','💬 Tanya Data'],['impor','📷 Impor Pintar'],['foto','📸 Foto Nilai'],['set','🔑 Pengaturan']],
    kls=aiSel('k',ko.k,['Kelas',ks.map(k=>[k,k])]),smt=aiSel('s',ko.s,['Semester',[['1','1'],['2','2']]]);
   let b='';
-  if(ai.t==='set')b=`<div class="card"><div class="fg"><label>API key Anthropic<input type="password" data-ai="key" value="${esc(c0.key)}" placeholder="sk-ant-..."></label><label>Model<input data-ai="model" value="${esc(c0.model)}"></label></div><p class="w">Key disimpan hanya di browser ini dan dikirim langsung ke Anthropic dari komputer Anda. Nama dan NISN siswa tidak dikirim: aplikasi memakai kode anonim (S1, S2, ...) lalu memasang nama kembali di sini. Fitur AI butuh internet; semua menu lainnya tetap berjalan offline.</p></div>`;
-  else if(ai.t==='capaian')b=capHTML();else if(ai.t==='impor')b=imporHTML();else if(!ks.length&&ai.t!=='rancang')b=NONE;
+  if(ai.t==='set')b=`<div class="card"><div class="fg"><label>API key (Anthropic <i>sk-ant-</i> atau Gemini <i>AIza</i>)<input type="password" data-ai="key" value="${esc(c0.key)}" placeholder="sk-ant-..."></label><label>Model<input data-ai="model" value="${esc(c0.model)}"></label></div><p class="w">Key disimpan hanya di browser ini dan dikirim langsung ke Anthropic dari komputer Anda. Nama dan NISN siswa tidak dikirim: aplikasi memakai kode anonim (S1, S2, ...) lalu memasang nama kembali di sini. Fitur AI butuh internet; semua menu lainnya tetap berjalan offline.</p></div>`;
+  else if(ai.t==='capaian')b=capHTML();else if(ai.t==='impor')b=imporHTML();else if(ai.t==='foto')b=fotoHTML();else if(!ks.length&&ai.t!=='rancang')b=NONE;
   else if(ai.t==='tulis')b=`<div class="bar">${kls}${smt}${aiSel('j',ai.j,['Jenis',[['kok','Deskripsi Kokurikuler'],['cat','Catatan Wali Kelas']]])}${aiSel('nada',ai.nada,['Nada',[['hangat','Hangat'],['singkat','Singkat'],['formal','Formal']]])}<button id="aiTulis" class="bb">✨ Buat dengan AI</button></div>${ai.res?`<button id="aiTerap" class="bg">✔ Terapkan ke ${ai.j==='kok'?'Kokurikuler':'Catatan Wali Kelas'}</button>`+tbl(['Nama','Hasil'],ai.res.map(r=>`<tr><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join(''),[25,75]):''}`;
   else if(ai.t==='insight'){const st=insStats();b=`<div class="bar"><label>Ambang nilai<input type="number" data-ai="th" value="${ai.th}" style="width:70px"></label><button id="aiIns" class="bb">✨ Minta analisis AI</button></div>`+(ai.out?`<div class="card" style="white-space:pre-wrap">${esc(ai.out)}</div>`:'')+tbl(['Kelas','Mapel','Siswa','Rata-rata','Min','Maks','Di bawah ambang','TP paling banyak perlu peningkatan'],st.map(x=>`<tr><td>${esc(x.kelas)}</td><td>${esc(x.mapel)}</td><td class="c">${x.siswa}</td><td class="c">${x.rata}</td><td class="c">${x.min}</td><td class="c">${x.maks}</td><td class="c">${x.di_bawah_ambang}</td><td>${esc(x.tp_terbanyak_perlu_peningkatan.map(t=>t.tp+' ('+t.belum+')').join('; '))}</td></tr>`).join(''))}
   else if(ai.t==='rancang'){const q=ai.rc;b=`<div class="bar">${kls}${smt}</div><div class="card"><div class="fg"><label>Tema<input data-ai="tm" value="${esc(ai.tm)}"></label><label>Durasi<input data-ai="du" value="${esc(ai.du)}"></label></div><p>Dimensi: ${koCb('data-ai="dm"',ai.dm)}</p><button id="aiRc" class="bb">✨ Rancang dengan AI</button></div>`+(q?`<div class="card"><b>Tujuan pembelajaran</b><ul>${(q.tujuan||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Rangkaian kegiatan</b><ol>${(q.kegiatan||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><b>Instrumen catatan anekdotal:</b> ${esc(q.instrumen||'')}<p><button id="aiRcTerap" class="bg">✔ Terapkan tema, dimensi &amp; rubrik ke menu Kokurikuler</button></p></div>`:'')}
@@ -1389,6 +1412,245 @@ X.addEventListener('click',async e=>{
       setM(M);imp.rows=null;show('ai');$('#aiMsg').textContent=`✔ ${a} siswa baru ditambahkan, ${u} data dilengkapi. Cek di Data Master › Data Siswa.`}
   }catch(x){if(m)m.textContent='✖ '+x.message}
 });
+/* =====================================================================
+   FOTO NILAI (ditambahkan): foto kertas nilai tulisan tangan -> nilai tiap mapel
+   Alur: foto -> AI membaca tabel (opsional 2x) -> cocokkan nama ke Data Siswa
+   -> guru memeriksa tabel (angka meragukan ditandai merah) -> masuk ke Input Nilai
+   ===================================================================== */
+const foto={pend:[],k:'',pf:-1,dbl:true,over:true,imgs:[],res:null};
+PG.foto=()=>{ai.t='foto';return PG.ai()};
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim();
+const MUH=/^(m|muh|muhd|moh|mohd|moch|mochamad|muhamad|muhammad|mohammad|mohamad|mochammad)$/;
+const toks=s=>nrm(s).split(' ').filter(Boolean).map(t=>MUH.test(t)?'muhammad':t);
+const sim=(a,b)=>{const A=toks(a),B=toks(b);if(!A.length||!B.length)return 0;
+  const ja=A.join(''),jb=B.join('');if(ja===jb)return 1;if(ja.length>5&&lev(ja,jb)<=1)return .95;
+  let j=0,sc=0;
+  for(const t of A){let bk=-1,bs=0;
+    for(let k=j;k<B.length;k++){const u=B[k];let w=0;
+      if(t===u)w=1;else if(t.length===1&&u[0]===t)w=.7;else if(t.length>3&&u.length>3){if(lev(t,u)<=1)w=.9;else if(u.startsWith(t)||t.startsWith(u))w=.85}
+      if(w>bs){bs=w;bk=k}}
+    if(bk>=0){sc+=bs;j=bk+1}}
+  return sc/A.length};
+const fotoCls=()=>files.filter(f=>nk(metaOf(f).kelas)===nk(foto.k));
+const FT_SYS='Anda asisten administrasi sekolah di Indonesia yang sangat teliti membaca angka tulisan tangan pada daftar nilai.';
+const FT_INS='Ini foto daftar nilai siswa (tulisan tangan atau cetak), bisa berupa buku terbuka dengan beberapa halaman dan bisa terputar. Baca tabelnya. Balas HANYA JSON: {"kolom":["judul kolom nilai"],"baris":[{"no":1,"nama":"nama siswa","nisn":"","nilai":[85,null],"ragu":[false,true],"jumlah":null,"rata":null}]}. Aturan: (1) "kolom" = judul kolom nilai mapel persis seperti di kertas, urut dari kiri ke kanan melewati semua halaman; singkatan umum ditulis lengkap (MTK=Matematika, B.Indo=Bahasa Indonesia, B.Ing=Bahasa Inggris, B.Sun/B.Sunda/Basa Sunda/Mulok/Muatan Lokal/B.Daerah=Bahasa Sunda, S.Rupa=Seni Rupa, S.Tari=Seni Tari, S.Musik=Seni Musik, Seni Teater, PABP=Pendidikan Agama dan Budi Pekerti, PPKn, PJOK, IPAS), singkatan lain tulis apa adanya; bila tidak ada judul isi "Nilai". (2) "nilai" sejajar dengan "kolom": angka 0-100, atau null bila kosong, dicoret, atau tidak terbaca. JANGAN menebak. (3) "ragu" sejajar dengan "nilai": true bila angka kurang jelas atau mirip angka lain (1/7, 4/9, 0/6, 3/8, 5/6). (4) Bila nama siswa ada di halaman atau tabel terpisah dari kolom nilai, gabungkan berdasarkan NOMOR URUT; "nisn" isi "" bila tidak ada. (5) Kolom Jumlah, Rata-rata, dan Peringkat JANGAN masuk "kolom": salin angka Jumlah ke "jumlah" dan Rata-rata ke "rata" (null bila tidak ada). (6) Satu objek per siswa sesuai urutan kertas; jangan mengarang baris; JANGAN menghitung sendiri; abaikan baris rekap di bawah tabel (Jumlah/Rata-rata per kolom). (7) LENGKAP: hitung dulu semua kolom mapel di kertas lalu baca SETIAP kolom tanpa terlewat satu pun; panjang "nilai" dan "ragu" HARUS sama dengan panjang "kolom" untuk semua baris; (10) Tambahkan kunci "jumlah_kolom":[...] sejajar dengan "kolom": angka pada baris rekap Jumlah di bawah tabel untuk tiap kolom (null bila tidak ada); (9) JUDUL KOLOM yang dicoret lalu ditulis ulang: baca HANYA tulisan terakhir yang tidak dicoret, abaikan teks yang tertutup coretan (mis. judul bertuliskan huruf S lalu satu huruf M/T/R berarti S.M=Seni Musik, S.T=Seni Tari, S.R=Seni Rupa; tulis "S.M", "S.T", "S.R" persis, JANGAN menebak dari teks yang dicoret); urutan kolom harus persis sesuai posisi kiri ke kanan di kertas; baca juga seluruh baris siswa dari nomor pertama sampai terakhir tanpa melompat.';
+const FT_2=' Lakukan pembacaan independen: perhatikan bentuk setiap digit satu per satu dan jangan terpengaruh perkiraan nilai yang masuk akal.';
+const FT_3=' Ini pembacaan ketiga: telusuri baris demi baris, kolom demi kolom, dan tulis hanya digit yang benar-benar terlihat.';
+async function fotoImg(fl,deg,max){deg=deg||0;const bm=await createImageBitmap(fl),r=deg%180!==0,W=r?bm.height:bm.width,H=r?bm.width:bm.height,k=Math.min(1,(max||2400)/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.scale(k,k);x.drawImage(bm,-bm.width/2,-bm.height/2);return c.toDataURL('image/jpeg',.92).split(',')[1]}
+const fotoAsk=async(b,k,h)=>aiJ(await aiCall(FT_SYS,[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b}},{type:'text',text:FT_INS+(h||'')+(k?FT_2:'')+(k>1?FT_3:'')}],8000));
+/* Kanonisasi nama mapel: singkatan di kertas dan nama mapel e-Rapor dipetakan ke kunci yang sama */
+const FT_CANON=t=>{const n=nrm(t),c=n.replace(/\s/g,'');if(!c)return'';const h=r=>r.test(n),e=r=>r.test(c);
+  if(h(/\bsunda\b|\bbasa\b|muatan lokal|bahasa daerah|basa daerah|\bmulok\b/)||e(/^(bsun|bsund|bsunda|bsd|bhsunda|bhssunda|mulok|bd|bdaerah|mlbd|basasunda)$/))return'sunda';
+  if(h(/\brupa\b/)||e(/^(sr|srupa|senirupa|sbrupa|sbr)$/))return'rupa';
+  if(h(/\bmusik\b/)||e(/^(sm|smusik|senimusik)$/))return'musik';
+  if(h(/\bteater\b|\bteatre\b|\bdrama\b/)||e(/^(steater|seniteater|stea)$/))return'teater';
+  if(h(/\btari\b/)||e(/^(st|stari|senitari)$/))return'tari';
+  if(h(/\bagama\b/)||e(/^(pabp|pai|pab|pabudi|agama|pendidikanagama)$/))return'agama';
+  if(h(/pancasila|kewarganegaraan/)||e(/^(ppkn|pkn|pp|ppn)$/))return'pancasila';
+  if(h(/\binggris\b|english/)||e(/^(bing|bingg|binggris|bhsinggris|english|ing)$/))return'inggris';
+  if(h(/\bindonesia\b/)||e(/^(bi|bindo|bind|bindonesia|bhsindonesia|bhsindo)$/))return'indonesia';
+  if(h(/matematika|\bmath\b/)||e(/^(mtk|mat|mtkm|matem|matek)$/))return'matematika';
+  if(h(/pengetahuan alam|\bsosial\b/)||e(/^(ipas|ipa|ips|ipaips)$/))return'ipas';
+  if(h(/jasmani|olahraga|penjas/)||e(/^(pjok|pjkr|penjas|penjasorkes|pjo)$/))return'pjok';
+  return''};
+const mpLbl=f=>{const m=metaOf(f).mapel;return FT_CANON(m)==='sunda'&&!/sunda/i.test(m)?m+' (B. Sunda)':m};
+const FT_KEYS=p=>{const z={};return(p.kolom||[]).map(j=>{let k=FT_CANON(j)||nrm(j)||'nilai';z[k]=(z[k]||0)+1;return z[k]>1?k+'#'+z[k]:k})};
+const fotoSum=(r,cols)=>{if(r.j==null||!cols.length)return null;let t=0;for(let ci=0;ci<cols.length;ci++){const v=+r.v[ci];if(r.v[ci]===''||r.v[ci]==null||isNaN(v))return null;t+=v}return t};
+function fotoMerge(cols,rows,p1,p2,p3){
+  const K1=FT_KEYS(p1),K2=p2?FT_KEYS(p2):[],K3=p3?FT_KEYS(p3):[];
+  const idx=K1.map((key,k)=>{let i=cols.findIndex(c=>c.key===key);if(i<0){cols.push({key,judul:String((p1.kolom||[])[k]||'Nilai'),fi:-1,how:''});i=cols.length-1}return i});
+  [[p1,K1],[p2,K2]].forEach(([pp,KK])=>{if(pp&&Array.isArray(pp.jumlah_kolom))K1.forEach((key,k)=>{const q=KK.indexOf(key);if(q<0)return;const t=String(pp.jumlah_kolom[q]??'').replace(/\D/g,'');if(t&&cols[idx[k]].jk==null)cols[idx[k]].jk=+t})});
+  const rd=(pp,KK,b,i,key,k)=>{if(!pp)return;let q=KK.indexOf(key);if(q<0&&KK.length===K1.length)q=k;if(q<0)return;
+    const B=pp.baris||[],c=B[i]&&(b.no!=null&&B[i].no==b.no||sim(B[i].nama,b.nama)>=.7)?B[i]:B.find(x=>b.no!=null&&x.no==b.no||sim(x.nama,b.nama)>=.85)||(pp.byIdx?B[i]:undefined),n=c?.nilai?.[q];
+    return n==null||n===''?'':String(n).replace(',','.')};
+  (p1.baris||[]).forEach((b,i)=>{
+    const nama=String(b.nama||'').trim(),nisn=String(b.nisn||'').replace(/\D/g,'');
+    let o=rows.find(r=>b.no!=null&&r.no==b.no&&(!nama||!r.nama||sim(r.nama,nama)>=.5));
+    if(o){if(nama&&!o.nama)o.nama=nama;if(nisn&&!o.nisn)o.nisn=nisn}else{o={no:b.no,nama,nisn,v:{},g:{},a:{},j:null};rows.push(o)}
+    const jj=String(b.jumlah??'').replace(/[^\d]/g,'');if(jj)o.j=+jj;
+    idx.forEach((ci,k)=>{const key=K1[k],n1=b.nilai?.[k],v=n1==null||n1===''?'':String(n1).replace(',','.');
+      const w=rd(p2,K2,b,i,key,k),x=rd(p3,K3,b,i,key,k);
+      let val=v,g=!!b.ragu?.[k]||(v!==''&&(isNaN(+v)||+v<1||+v>100)),alt='';
+      if(w!==undefined&&w!==v){
+        if(x!==undefined&&x!==''&&(x===v||x===w)){if(x===w){val=w;alt=v}else alt=w}  /* 2 dari 3 bacaan sama */
+        else{g=true;alt=w}}
+      const prev=o.v[ci];
+      if(val===''&&prev!==undefined&&prev!=='')return;
+      if(val!==''&&prev!==undefined&&prev!==''&&prev!==val){o.g[ci]=true;o.a[ci]=val;return}
+      o.v[ci]=val;o.g[ci]=g;if(alt!=='')o.a[ci]=alt})
+  })}
+const fotoDis=(p1,p2)=>{const K1=FT_KEYS(p1),K2=FT_KEYS(p2),B2=p2.baris||[],bad=new Set();
+  (p1.baris||[]).forEach((b,i)=>{const c=B2[i]&&(b.no==null||B2[i].no==b.no)?B2[i]:(B2.find(x=>b.no!=null&&x.no==b.no)||(p2.byIdx?B2[i]:undefined));
+    K1.forEach((key,k)=>{const q=K2.indexOf(key),a=b.nilai?.[k],d=q>=0?c?.nilai?.[q]:a;if(String(a??'')!==String(d??''))bad.add(k)})});
+  return[...bad].map(k=>(p1.kolom||[])[k])};
+function fotoMapAll(cols,cl){
+  const sc=[];
+  cols.forEach((c,ci)=>{c.fi=-1;c.how='';const ck=FT_CANON(c.judul),k=nrm(c.judul);
+    cl.forEach((f,fi)=>{const mp=metaOf(f).mapel,nn=nrm(mp),cm=FT_CANON(mp);let x=0;
+      if(ck&&cm&&ck!==cm){x=0}else if(ck&&cm&&ck===cm)x=2;else if(k&&nn===k)x=1.5;else if(k.length>2&&nn&&(nn.includes(k)||k.includes(nn)))x=.9;else{const y=sim(c.judul,mp);if(y>=.6)x=y}
+      if(x>0)sc.push([x,ci,fi])})});
+  sc.sort((a,b)=>b[0]-a[0]);const uc=new Set(),uf=new Set();
+  sc.forEach(([x,ci,fi])=>{if(uc.has(ci)||uf.has(fi))return;uc.add(ci);uf.add(fi);cols[ci].fi=fi;cols[ci].how=x>=1.5?'':'?'});
+  if(cols.length===1&&cols[0].fi<0&&(!nrm(cols[0].judul)||nrm(cols[0].judul)==='nilai')){const q=cl.length===1?0:foto.pf;if(q>=0)cols[0].fi=q}}
+async function fotoAIMapCols(cols,cl){
+  const U=cols.map((c,i)=>[c,i]).filter(([c])=>c.fi<0),used=new Set(cols.map(c=>c.fi).filter(x=>x>=0)),Q=cl.map((f,i)=>[f,i]).filter(([f,i])=>!used.has(i));
+  if(!U.length||!Q.length)return;
+  const t=aiJ(await aiCall('Anda asisten administrasi sekolah di Indonesia.',`Cocokkan judul kolom nilai di kertas dengan daftar mata pelajaran. Singkatan umum: B.Sun/Basa Sunda/Mulok/B.Daerah = Muatan Lokal Bahasa Daerah (Bahasa Sunda); S.Rupa = Seni Rupa; S.Tari = Seni Tari; S.Musik = Seni Musik; PABP = Pendidikan Agama dan Budi Pekerti; PPKn = Pendidikan Pancasila; IPAS; PJOK; MTK; B.Indo; B.Ing. Balas HANYA JSON {"K1":"M2","K2":null}. Pasangkan hanya bila yakin; satu mapel hanya untuk satu kolom.\nKOLOM: ${JSON.stringify(U.map(([c],k)=>({id:'K'+(k+1),judul:c.judul})))}\nMAPEL: ${JSON.stringify(Q.map(([f],k)=>({id:'M'+(k+1),nama:metaOf(f).mapel})))}`,1000)),seen=new Set();
+  U.forEach(([c],k)=>{const q=Q[+String(t['K'+(k+1)]||'').replace(/\D/g,'')-1];if(q&&!seen.has(q[1])){const a=FT_CANON(c.judul),z=FT_CANON(metaOf(q[0]).mapel);if(a&&z&&a!==z)return;seen.add(q[1]);c.fi=q[1];c.how='?'}})}
+const ftHint=cl=>`\n(8) Konteks kelas: ${roster(foto.k).list.length} siswa. Mapel kelas ini: ${cl.map(f=>metaOf(f).mapel).join('; ')}. Catatan: "Muatan Lokal Bahasa Daerah" = Bahasa Sunda (di kertas bisa tertulis B.Sunda/Basa Sunda/Mulok/B.Daerah); Seni Rupa/Seni Tari/Seni Musik di kertas bisa tertulis S.Rupa/S.Tari/S.Musik. Judul kolom Seni sering dicoret dan ditulis ulang sebagai S.M / S.T / S.R: ikuti huruf terakhir yang tidak dicoret. Pastikan setiap kolom mapel di kertas terbaca dan jumlah baris siswa sesuai.`;
+function fotoMatch(){const R=roster(foto.k).list,rows=foto.res.rows,used=new Set(),P=[];
+  rows.forEach((r,i)=>{r.m='';r.sc=0;r.amb=false;
+    const h=r.nisn&&R.find(x=>z0(x[0])===z0(r.nisn));
+    if(h){r.m=h[0];r.sc=1;used.add(h[0]);return}
+    if(!r.nama)return;
+    R.forEach(x=>{const v=sim(r.nama,x[1]);if(v>=.6)P.push([v,i,x[0]])})});
+  P.sort((a,b)=>b[0]-a[0]);
+  P.forEach(([v,i,n])=>{const r=rows[i];if(r.m||used.has(n))return;r.m=n;r.sc=v;used.add(n)});
+  rows.forEach(r=>{
+    if(r.m&&r.sc<1)r.amb=R.filter(x=>sim(r.nama,x[1])>=r.sc-.05).length>1;
+    if(!r.m&&!r.nama&&r.no!=null&&R[r.no-1]&&!used.has(R[r.no-1][0])){r.m=R[r.no-1][0];r.sc=.6;r.amb=true;used.add(r.m)}})}
+async function fotoAIMatch(){const rows=foto.res.rows,R=roster(foto.k).list,used=new Set(rows.map(r=>r.m).filter(Boolean)),
+  P=rows.filter(r=>!r.m&&r.nama),Q=R.filter(x=>!used.has(x[0]));
+  if(!P.length||!Q.length)return;
+  const t=aiJ(await aiCall('Anda asisten administrasi sekolah di Indonesia.',`Cocokkan nama siswa di kertas (sering disingkat: inisial, huruf depan nama belakang, "M." = Muhamad, spasi atau ejaan sedikit berbeda) dengan daftar nama lengkap. Balas HANYA JSON {"P1":"R2","P2":null}. Pasangkan hanya bila yakin; satu nama lengkap hanya untuk satu nama kertas; urutan abjad di kertas dan di daftar biasanya mirip.\nKERTAS: ${JSON.stringify(P.map((r,k)=>({id:'P'+(k+1),nama:r.nama})))}\nDAFTAR: ${JSON.stringify(Q.map((x,k)=>({id:'R'+(k+1),nama:x[1]})))}`,2000));
+  const seen=new Set();
+  P.forEach((r,k)=>{const q=Q[+String(t['P'+(k+1)]||'').replace(/\D/g,'')-1];if(q&&!seen.has(q[0])){seen.add(q[0]);r.m=q[0];r.sc=.7;r.amb=true}})}
+function fotoFix(cols,rows){rows.forEach(r=>{const t=fotoSum(r,cols);if(t==null||t===r.j)return;
+  const c=Object.keys(r.a).filter(ci=>{const v=+r.v[ci],w=+r.a[ci];return !isNaN(w)&&t-v+w===r.j});
+  if(c.length===1){const ci=c[0];r.o=r.o||{};r.f=r.f||{};r.o[ci]=r.v[ci];r.v[ci]=r.a[ci];delete r.a[ci];r.g[ci]=false;r.f[ci]=true}})}
+const FT_COL='Ini foto daftar nilai siswa. Baca DENGAN CARA PER KOLOM (bukan per baris). Balas HANYA JSON {"kolom":[{"judul":"Matematika","nilai":[83,85,null]}],"jumlah_kolom":[1768]}. Aturan: (1) Satu objek per kolom nilai mapel, urut dari kiri ke kanan sesuai posisi di kertas melewati semua halaman; No, Nama, Jumlah, Rata-rata, P/Peringkat JANGAN dimasukkan. (2) "judul" = judul kolom yang TIDAK dicoret (S.M/SENI MUSIK, S.T/SENI TARI, S.R/SENI RUPA, B.Sun=Bahasa Sunda dst.). (3) "nilai" = semua angka kolom itu dari NOMOR 1 sampai nomor terakhir, atas ke bawah sesuai nomor urut di kertas: tepat satu elemen untuk setiap nomor, null bila kosong/tidak terbaca, JANGAN menebak dan JANGAN melompati nomor. (4) Fokus pada SATU kolom pada satu waktu: telusuri hanya garis kolom itu dari atas ke bawah dan jangan tercampur dengan kolom di kiri atau kanannya, terutama tiga kolom Seni yang bersebelahan dan nilainya mirip. (5) Abaikan baris rekap di bawah tabel dari "nilai", tetapi salin angka Jumlah rekap tiap kolom (baris "Jmlh"/"Jumlah" di bawah tabel, tepat di bawah kolom itu) ke "jumlah_kolom" (sejajar dengan "kolom", null bila tidak ada). (6) Nilai di bawah sebuah judul adalah nilai mapel dengan judul ITU, bukan kolom di sebelahnya: perhatikan garis vertikal pemisah kolom. Periksa hasil: jumlah semua nilai satu kolom harus sama dengan angka rekap kolom itu; bila beda, ulangi pembacaan digit yang mirip (1/7, 3/8, 4/9, 5/6, 0/6).';
+function fotoColRows(t){const ks=Array.isArray(t.kolom)?t.kolom:[],n=Math.max(0,...ks.map(c=>(c.nilai||[]).length));
+  return{byIdx:true,kolom:ks.map(c=>String(c.judul||'Nilai')),jumlah_kolom:t.jumlah_kolom,
+    baris:Array.from({length:n},(_,i)=>({no:i+1,nama:'',nilai:ks.map(c=>(c.nilai||[])[i]??null),ragu:[],jumlah:null}))}}
+const fotoAskCol=async(b,h,only)=>fotoColRows(aiJ(await aiCall(FT_SYS,[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b}},{type:'text',text:FT_COL+(h||'')+(only?` KHUSUS pembacaan ini: baca HANYA kolom berikut dan abaikan kolom lain: ${only.join('; ')}. Telusuri tiap kolom itu digit demi digit dengan sangat teliti.`:'')}],8000)));
+function fotoColSums(cols,rows){return cols.map((c,ci)=>{let t=0,q=0;rows.forEach(r=>{if(r._x)return;const x=r.v[ci];if(x===undefined||x===''||x==null)return;const v=+x;if(!isNaN(v)){t+=v;q++}});return{t,q}})}
+/* Selaraskan kolom: nilai yang jumlahnya sama dengan Jumlah rekap kertas milik kolom lain dipindah ke kolom yang benar */
+function fotoAlign(cols,rows){
+  const S=fotoColSums(cols,rows),ok=cols.map((c,ci)=>c.jk!=null&&S[ci].q>0&&S[ci].t===c.jk),
+    bad=cols.map((c,ci)=>ci).filter(ci=>cols[ci].jk!=null&&!ok[ci]),want={};
+  bad.forEach(ci=>{const cand=cols.map((c,cj)=>cj).filter(cj=>cj!==ci&&!ok[cj]&&S[cj].q>0&&S[cj].t===cols[ci].jk);if(cand.length===1)want[ci]=cand[0]});
+  const rc=Object.keys(want).map(Number),dn=rc.map(ci=>want[ci]);
+  if(!rc.length||new Set(dn).size!==dn.length)return[];
+  const snap=rows.map(r=>({v:{...r.v},g:{...r.g},a:{...r.a}})),recv=new Set(rc),moved=new Set(dn);
+  rows.forEach((r,i)=>{const sn=snap[i];
+    rc.forEach(ci=>{const cj=want[ci];r.v[ci]=sn.v[cj]??'';r.g[ci]=sn.g[cj]||false;if(sn.a[cj]!==undefined)r.a[ci]=sn.a[cj];else delete r.a[ci];if(r.f)delete r.f[ci];if(r.o)delete r.o[ci]});
+    moved.forEach(cj=>{if(!recv.has(cj)){r.v[cj]='';r.g[cj]=false;delete r.a[cj];if(r.f)delete r.f[cj]}})});
+  const out=[];rc.forEach(ci=>{cols[ci].note=`nilai dipindah dari bacaan kolom "${cols[want[ci]].judul}" karena jumlahnya sama dengan jumlah kertas`;out.push(cols[ci].judul+' ← '+cols[want[ci]].judul)});
+  moved.forEach(cj=>{if(!recv.has(cj))cols[cj].note='⚠ isi bacaan kolom ini ternyata milik kolom lain dan sudah dikosongkan; klik "Baca ulang kolom yang jumlahnya tidak cocok"'});
+  return out}
+/* Koreksi angka: pilih kombinasi bacaan alternatif yang membuat jumlah kolom persis sama dengan kertas (hanya bila hasilnya tunggal) */
+function fotoFixCols(cols,rows){cols.forEach((c,ci)=>{if(c.jk==null)return;
+  const live=rows.filter(r=>!r._x),t=fotoColSums(cols,rows)[ci].t,need=c.jk-t;if(!need)return;
+  const D=live.filter(r=>r.a[ci]!==undefined&&r.a[ci]!==''&&!isNaN(+r.a[ci])).map(r=>({r,d:+r.a[ci]-(r.v[ci]===''||r.v[ci]==null?0:+r.v[ci])})).filter(x=>x.d!==0);
+  if(!D.length||D.length>16)return;
+  let hit=0,cnt=0;for(let m=1;m<(1<<D.length)&&cnt<2;m++){let z=0;for(let i=0;i<D.length;i++)if(m&(1<<i))z+=D[i].d;if(z===need){cnt++;hit=m}}
+  if(cnt===1){D.forEach((x,i)=>{if(hit&(1<<i)){const r=x.r;r.o=r.o||{};r.f=r.f||{};r.o[ci]=r.v[ci];r.v[ci]=r.a[ci];delete r.a[ci];r.g[ci]=false;r.f[ci]=true}});c.fixed=true}})}
+async function fotoReread(){const m=$('#aiMsg'),r=foto.res;if(!r)return;
+  const S=fotoColSums(r.cols,r.rows),bad=r.cols.map((c,ci)=>ci).filter(ci=>r.cols[ci].jk!=null&&S[ci].t!==r.cols[ci].jk);
+  if(!bad.length){m.textContent='Semua jumlah kolom sudah cocok dengan kertas.';return}
+  const only=bad.map(ci=>r.cols[ci].judul),hint=ftHint(fotoCls());
+  for(let n=0;n<foto.imgs.length;n++){m.textContent=`Membaca ulang ${only.length} kolom (foto ${n+1}/${foto.imgs.length})...`;
+    let q;try{q=await fotoAskCol(foto.imgs[n].split(',')[1],hint,only)}catch(x){continue}
+    fotoMerge(r.cols,r.rows,q,null,null)}
+  fotoAlign(r.cols,r.rows);fotoFixCols(r.cols,r.rows);show('ai');
+  const S2=fotoColSums(r.cols,r.rows),still=r.cols.filter((c,ci)=>c.jk!=null&&S2[ci].t!==c.jk).length;
+  $('#aiMsg').textContent=still?`Selesai membaca ulang. Masih ${still} kolom yang jumlahnya belum cocok: periksa sel merah dan bandingkan dengan foto.`:'✔ Semua jumlah kolom sekarang cocok dengan kertas.'}
+const FT_HEAD='Ini foto daftar nilai siswa. Tugas Anda HANYA membaca ORIENTASI foto dan JUDUL KOLOM. Balas HANYA JSON {"putar":0,"kolom":[{"teks":"B.Indo","coretan":false}]}. Aturan: (1) "putar" = berapa derajat SEARAH jarum jam foto harus diputar agar tulisan tegak dan terbaca normal: 0, 90, 180, atau 270. (2) "kolom" = judul setiap kolom NILAI mapel, urut dari kiri ke kanan melewati semua halaman, sesuai posisi di kertas (No, Nama, Jumlah, Rata-rata, P/Peringkat JANGAN dimasukkan). (3) PENTING: judul kadang dicoret lalu ditulis ulang. Baca HANYA tulisan terakhir yang TIDAK dicoret dan abaikan teks yang tertutup coretan. Contoh: judul berisi huruf S lalu satu huruf M, T, atau R (dengan coretan di dekatnya) berarti S.M (Seni Musik), S.T (Seni Tari), S.R (Seni Rupa): tulis persis "S.M", "S.T", "S.R", jangan menebak dari teks yang dicoret. "coretan" = true bila judul itu ada coretannya. (4) Jangan melewatkan satu kolom pun dan jangan menukar urutan.';
+const fotoHead=async b=>aiJ(await aiCall(FT_SYS,[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b}},{type:'text',text:FT_HEAD}],2000));
+function fotoUseHead(ps,head,warns){const hk=(head?.kolom||[]).map(k=>typeof k==='string'?k:String(k?.teks||'')).map(x=>x.trim()).filter(Boolean);
+  const P=ps.filter(Boolean);if(!hk.length||!P.length)return;
+  if((P[0].kolom||[]).length===hk.length)P.forEach(p=>{if((p.kolom||[]).length===hk.length)p.kolom=hk.slice()});
+  else warns.push(`jumlah kolom bacaan judul (${hk.length}) berbeda dengan bacaan nilai (${(P[0].kolom||[]).length}), periksa pilihan mapel di judul kolom`)}
+async function fotoRun(){const m=$('#aiMsg');
+  if(!$('#ftOk').checked){m.textContent='Centang persetujuan dulu.';return}
+  if(!foto.pend.length){m.textContent='Pilih foto dulu.';return}
+  foto.imgs=[];const cols=[],rows=[],P=foto.pend,warns=[];
+  for(let n=0;n<P.length;n++){
+    let b=await fotoImg(P[n].fl,P[n].deg),head=null;
+    m.textContent=`AI memeriksa arah foto dan judul kolom ${n+1}/${P.length}...`;
+    try{head=await fotoHead(b);const rt=(((+head.putar||0)%360)+360)%360;
+      if([90,180,270].includes(rt)){const b2=await fotoImg(P[n].fl,(P[n].deg+rt)%360),h2=await fotoHead(b2);
+        if((((+h2.putar||0)%360)+360)%360===0){b=b2;head=h2}}}catch(x){head=null}
+    foto.imgs.push('data:image/jpeg;base64,'+b);
+    m.textContent=`AI membaca foto ${n+1}/${P.length}...`;
+    const hint=ftHint(fotoCls()),p1=await fotoAsk(b,0,hint);let p2=null,p3=null;
+    if(foto.dbl){m.textContent=`AI membaca ulang per kolom (foto ${n+1}/${P.length})...`;try{p2=await fotoAskCol(b,hint)}catch(x){}
+      if(!p2){try{p2=await fotoAsk(b,1,hint)}catch(x){}}
+      const dc=p2?fotoDis(p1,p2):[];
+      if(dc.length){m.textContent=`Bacaan berbeda di ${dc.length} kolom, AI membaca ulang kolom itu (foto ${n+1}/${P.length})...`;try{p3=await fotoAskCol(b,hint,dc)}catch(x){try{p3=await fotoAsk(b,2,hint)}catch(y){}}}}
+    fotoUseHead([p1,p2,p3],head,warns);fotoMerge(cols,rows,p1,p2,p3)}
+  if(!rows.length)throw new Error('Tidak ada baris nilai yang terbaca. Coba foto lebih dekat, terang, dan tegak (putar fotonya).');
+  rows.sort((a,b)=>(a.no??1e9)-(b.no??1e9));const aln=fotoAlign(cols,rows);fotoFixCols(cols,rows);fotoFix(cols,rows);if(aln.length)warns.push('nilai kolom dipindah otomatis berdasarkan jumlah di kertas: '+aln.join(', '));
+  const cl=fotoCls();fotoMapAll(cols,cl);
+  if(cols.some(c=>c.fi<0)){try{m.textContent='AI mencocokkan judul kolom ke mapel...';await fotoAIMapCols(cols,cl)}catch(x){}}
+  foto.res={cols,rows};foto.pend=[];fotoMatch();
+  try{m.textContent='AI mencocokkan nama siswa...';await fotoAIMatch()}catch(x){}
+  show('ai');
+  $('#aiMsg').textContent='✔ Selesai dibaca. Periksa tabel sebelum disimpan.'+(warns.length?' ⚠ '+warns.join('; ')+'.':'')}
+function fotoConf(){const cl=fotoCls();let c=0;
+  foto.res.cols.forEach((col,ci)=>{const f=cl[col.fi];if(!f)return;
+    foto.res.rows.forEach(r=>{if(r._x||!r.m)return;const t=String(r.v[ci]??'').trim().replace(',','.');if(t==='')return;
+      const v=Math.round(+t),s=f.students.find(z=>z0(z.nisn)===z0(r.m));if(s&&!isNaN(v)&&s.nilai!=null&&s.nilai!==v)c++})});return c}
+function fotoApply(){const cl=fotoCls();let n=0,sk=0,bad=0;const uc=[];
+  foto.res.cols.forEach((c,ci)=>{const f=cl[c.fi];if(!f){if(foto.res.rows.some(r=>!r._x&&String(r.v[ci]??'').trim()!==''))uc.push(c.judul);return}const used=new Set();
+    foto.res.rows.forEach(r=>{if(r._x||!r.m)return;const t=String(r.v[ci]??'').trim().replace(',','.');if(t==='')return;
+      const v=Math.round(+t),s=f.students.find(z=>z0(z.nisn)===z0(r.m));
+      if(!s||isNaN(v)||v<1||v>100||used.has(r.m)){bad++;return}
+      used.add(r.m);
+      if(s.nilai!=null&&!foto.over){sk++;return}
+      s.nilai=v;s.manual=false;auto(f,s);n++});
+    persist(f)});
+  return{n,sk,bad,uc,un:foto.res.rows.filter(r=>!r._x&&!r.m).length}}
+function fotoCover(r,cl,R){
+  const inc=r.rows.filter(x=>!x._x&&x.m),has=(x,ci)=>String(x.v[ci]??'').trim()!=='';
+  const un=r.cols.map((c,ci)=>({c,ci})).filter(o=>o.c.fi<0&&r.rows.some(x=>!x._x&&has(x,o.ci)));
+  const tr=cl.map((f,fi)=>{const cs=r.cols.map((c,ci)=>c.fi===fi?ci:-1).filter(x=>x>=0);
+    if(!cs.length)return `<tr style="background:#fef2f2"><td>${esc(mpLbl(f))}</td><td colspan="4">⚠ Tidak ada kolom kertas yang dipasangkan ke mapel ini (nilai mapel ini tidak akan terisi)</td></tr>`;
+    const miss=R.filter(s=>!inc.some(x=>x.m===s[0]&&cs.some(ci=>has(x,ci))));
+    const jc=(()=>{const c0=r.cols[cs[0]];if(c0.jk==null)return(c0.note?`<small>${esc(c0.note)}</small>`:'<span style="color:#64748b">–</span>');let t=0,q=0;r.rows.forEach(x=>{if(x._x)return;const v=+x.v[cs[0]];if(String(x.v[cs[0]]??'').trim()!==''&&!isNaN(v)){t+=v;q++}});return (t===c0.jk?'✔ cocok ('+t+')':`<span style="color:#dc2626">⚠ hitung ${t} ≠ kertas ${c0.jk} (selisih ${t-c0.jk>0?'+':''}${t-c0.jk})</span>`)+(c0.fixed?'<br><small>✔ sebagian angka dikoreksi otomatis agar jumlah cocok</small>':'')+(c0.note?`<br><small>${esc(c0.note)}</small>`:'')})();
+    return `<tr${miss.length?' style="background:#fffbeb"':''}><td>${esc(mpLbl(f))}</td><td>${cs.map(ci=>esc(r.cols[ci].judul)).join(', ')}${cs.length>1?' ⚠ lebih dari satu kolom':''}</td><td class="c">${R.length-miss.length}/${R.length}</td><td>${miss.length?miss.slice(0,8).map(x=>esc(nm({nama:x[1]}))).join(', ')+(miss.length>8?` +${miss.length-8} lagi`:''):'✔ lengkap'}</td><td class="c" style="font-size:12px">${jc}</td></tr>`}).join('');
+  const sn=r.cols.map((c,ci)=>({c,ci,k:FT_CANON(c.judul)})).filter(o=>['musik','tari','rupa','teater'].includes(o.k)),
+    snT=sn.length?`<p class="w">🎨 Kolom Seni terbaca berurutan dari kiri: ${sn.map((o,i)=>`${i+1}) <b>${esc(o.c.judul)}</b> → ${esc(o.c.fi>=0?mpLbl(cl[o.c.fi]):'belum dipilih')}`).join(' &nbsp; ')}. Judul kolom Seni di kertas sering dicoret, <b>cocokkan dengan foto</b>; bila tertukar, ubah pilihan mapel pada judul kolom di tabel bawah.</p>`:'';
+  const SS=fotoColSums(r.cols,r.rows),nb=r.cols.filter((c,ci)=>c.jk!=null&&SS[ci].t!==c.jk).length,
+    reB=nb?`<p><button id="ftRe" class="bb">🔁 Baca ulang kolom yang jumlahnya tidak cocok (${nb})</button></p>`:'';
+  return `<div class="card"><b>Kelengkapan nilai per mapel</b> <small>(dibandingkan dengan Data Siswa kelas ini)</small>${snT}${un.length?`<p class="w">⚠ Kolom di kertas belum dipilih mapelnya, nilainya tidak akan disimpan: ${un.map(o=>esc(o.c.judul)).join(', ')}. Pilih mapelnya pada judul kolom di tabel bawah.</p>`:''}<div class="wrap"><table><thead><tr><th>Mapel</th><th>Kolom di kertas</th><th>Terisi</th><th>Siswa belum ada nilai</th><th>Cek jumlah kolom (baris rekap kertas)</th></tr></thead><tbody>${tr}</tbody></table></div>${reB}</div>`}
+function fotoHTML(){
+  const ks=kelasList();if(!ks.length)return NONE;if(!ks.includes(foto.k))foto.k=ks[0];
+  const cl=fotoCls(),R=roster(foto.k).list,r=foto.res;
+  let h=`<div class="card"><p class="w">Foto kertas nilai (satu atau beberapa lembar). AI membaca tabel, mencocokkan nama dengan Data Siswa, lalu memasukkan angka ke mapel yang sesuai. <b>Tulisan tangan tidak bisa dijamin 100% terbaca</b>, jadi angka yang meragukan atau berbeda antara dua kali bacaan ditandai merah dan <b>wajib Anda periksa sebelum disimpan</b>. Tips: foto tiap halaman terpisah dan dari atas, terang, tanpa bayangan; bila terputar, pakai tombol putar sebelum dibaca. Halaman nama dan halaman nilai digabung otomatis lewat nomor urut. Kolom Jumlah di kertas dipakai untuk mengecek hasil bacaan. Isi foto (termasuk nama siswa) dikirim ke penyedia AI yang key-nya Anda pakai (Anthropic atau Google Gemini).</p><div class="bar"><label>Kelas <select data-ft="k">${ks.map(k=>`<option${k===foto.k?' selected':''}>${esc(k)}</option>`).join('')}</select></label><label><input type="checkbox" data-ft="dbl"${foto.dbl?' checked':''}> Baca ganda: per baris + per kolom (paling teliti, 2-3x proses)</label></div><label><input type="checkbox" id="ftOk"> Saya paham isi foto dikirim ke AI</label><p><label class="bb" style="padding:8px 14px;border-radius:99px;cursor:pointer">📸 Ambil / pilih foto<input type="file" data-ft="file" accept="image/*" multiple hidden></label></p></div>`;
+  if(foto.pend.length)h+=`<div class="card">${foto.pend.map((p,i)=>`<div style="display:inline-block;margin:4px;text-align:center"><img src="${p.url}" alt="Foto" style="max-width:100%;max-height:300px;border:1px solid #cbd5e1;border-radius:8px"><br><button class="bg" data-ft="rot" data-i="${i}" data-d="270">↺ Putar kiri</button><button class="bg" data-ft="rot" data-i="${i}" data-d="90">↻ Putar kanan</button><button class="bg" data-ft="del" data-i="${i}">✕</button></div>`).join('')}<p>Pastikan tulisan sudah tegak, lalu: <button id="ftRun" class="bb">✨ Baca dengan AI</button></p></div>`;
+  if(!r)return h;
+  const seen=new Set(r.rows.filter(x=>!x._x&&x.m).map(x=>x.m)),miss=R.filter(x=>!seen.has(x[0])),
+    bj=r.rows.filter(x=>{const q=fotoSum(x,r.cols);return q!=null&&q!==x.j}).length,
+    ragu=r.rows.reduce((a,x)=>a+r.cols.reduce((b,_,ci)=>b+(x.g[ci]?1:0),0),0);
+  h+=`<div class="card">${foto.imgs.map(u=>`<img src="${u}" alt="Foto nilai" style="max-width:100%;max-height:360px;object-fit:contain;cursor:zoom-in;border:1px solid #cbd5e1;border-radius:8px;margin:2px" onclick="this.style.maxHeight=this.style.maxHeight==='none'?'360px':'none'">`).join('')}<br><small>Klik foto untuk memperbesar/memperkecil, lalu bandingkan dengan tabel di bawah.</small></div>`+
+   `<div class="bar"><span class="chip g">${r.rows.length} baris terbaca</span><span class="chip ${bj?'r':'b'}">${bj} baris jumlah tidak cocok</span><span class="chip ${ragu?'r':'b'}">${ragu} angka perlu dicek (merah)</span><span class="chip ${miss.length?'o':'b'}">${miss.length} siswa kelas belum ada di kertas</span><label><input type="checkbox" data-ft="over"${foto.over?' checked':''}> Timpa nilai yang sudah terisi</label><button id="ftSave" class="bb">💾 Masukkan ke Input Nilai</button></div>`+
+   fotoCover(r,cl,R)+`<div class="wrap"><table><thead><tr><th>✓</th><th>Nama di kertas</th><th>Cocok dengan siswa</th>${r.cols.map((c,ci)=>`<th>${esc(c.judul)}${c.fi<0?' <span style="color:#dc2626">⚠ belum dipilih</span>':c.how==='?'?' <span style="color:#d97706">⚠ cek</span>':''}<br><select data-ft="col" data-c="${ci}"><option value="-1">— pilih mapel —</option>${cl.map((f,i)=>`<option value="${i}"${i===c.fi?' selected':''}>${esc(mpLbl(f))}</option>`).join('')}</select></th>`).join('')}<th>Cek jumlah</th></tr></thead><tbody>`+
+   r.rows.map((x,i)=>`<tr><td class="c"><input type="checkbox" data-ft="inc" data-i="${i}"${x._x?'':' checked'}></td><td>${esc(x.nama)}</td><td><select data-ft="mt" data-i="${i}" style="${x.m&&!x.amb&&x.sc>=.8?'':'background:#fef3c7'}"><option value="">— belum dipasangkan, pilih siswa —</option>${R.map(([n,a])=>`<option value="${esc(n)}"${n===x.m?' selected':''}>${esc(nm({nama:a}))}</option>`).join('')}</select></td>${r.cols.map((c,ci)=>{const f=cl[c.fi],s=f&&x.m?f.students.find(z=>z0(z.nisn)===z0(x.m)):null;
+     return `<td class="c"><input data-ft="cell" data-i="${i}" data-c="${ci}" value="${esc(x.v[ci]??'')}" inputmode="decimal" style="width:62px;text-align:center;${x.g[ci]?'background:#fecaca;border:1px solid #dc2626':x.f?.[ci]?'background:#bbf7d0;border:1px solid #16a34a':''}">${x.f?.[ci]?`<br><small>✔ dikoreksi dari ${esc(x.o[ci])} lewat cek jumlah</small>`:''}${x.a[ci]?`<br><small title="Bacaan kedua berbeda">↔ ${esc(x.a[ci])}</small>`:''}${s&&s.nilai!=null?`<br><small>kini ${s.nilai}</small>`:''}</td>`}).join('')}<td class="c" style="font-size:12px">${(()=>{const q=fotoSum(x,r.cols);return q==null?'':q===x.j?'✔ cocok':'⚠ hitung '+q+' ≠ kertas '+x.j+' (selisih '+(q-x.j>0?'+':'')+(q-x.j)+')'})()}</td></tr>`).join('')+`</tbody></table></div>`+
+   (miss.length?`<p class="w">Belum ada di kertas: ${miss.map(x=>esc(nm({nama:x[1]}))).join(', ')}.</p>`:'');
+  return h}
+X.addEventListener('change',async e=>{const t=e.target,d=t.dataset.ft;if(!d)return;const i=+t.dataset.i,c=+t.dataset.c;
+  if(d==='k'){foto.k=t.value;foto.res=null;foto.imgs=[];foto.pf=-1;show('ai');return}
+  if(d==='dbl'){foto.dbl=t.checked;return}
+  if(d==='over'){foto.over=t.checked;return}
+  if(d==='col'){const cl=fotoCls();foto.res.cols[c].fi=+t.value;foto.res.cols[c].how='';show('ai');return}
+  if(d==='mt'){const r=foto.res.rows[i];r.m=t.value;r.sc=r.m?1:0;r.amb=false;t.style.background='';return}
+  if(d==='inc'){foto.res.rows[i]._x=!t.checked;return}
+  if(d==='cell'){const r=foto.res.rows[i];r.v[c]=t.value.trim().replace(',','.');r.g[c]=false;t.style.background='';t.style.border='';return}
+  if(d==='file'){const fs=[...t.files];t.value='';for(const fl of fs)foto.pend.push({fl,deg:0,url:'data:image/jpeg;base64,'+await fotoImg(fl,0,900)});show('ai');return}
+});
+X.addEventListener('click',async e=>{const t=e.target,d=t.dataset.ft,m=()=>$('#aiMsg');
+  if(d==='rot'){const p=foto.pend[+t.dataset.i];p.deg=(p.deg+ +t.dataset.d)%360;p.url='data:image/jpeg;base64,'+await fotoImg(p.fl,p.deg,900);show('ai');return}
+  if(d==='del'){foto.pend.splice(+t.dataset.i,1);show('ai');return}
+  if(t.id==='ftRun'){try{await fotoRun()}catch(x){if(m())m().textContent='✖ '+x.message}return}
+  if(t.id==='ftRe'){try{await fotoReread()}catch(x){if(m())m().textContent='✖ '+x.message}return}
+  if(t.id==='ftSave'&&foto.res){if(!foto.over){const k=fotoConf();if(k&&confirm(k+' nilai lama di Input Nilai berbeda dengan hasil foto. Ganti dengan hasil foto?\n\nOK = ganti dengan hasil foto\nBatal = biarkan nilai lama'))foto.over=true}
+    const a=fotoApply();foto.res=null;foto.imgs=[];show('ai');
+    m().textContent=`✔ ${a.n} nilai dimasukkan ke Input Nilai.`+(a.sk?` ${a.sk} nilai lama dibiarkan (berbeda dari foto). Ulangi dan klik OK saat ditanya bila ingin diganti.`:'')+(a.un?` ${a.un} baris kertas belum dipasangkan ke siswa, dilewati.`:'')+(a.uc.length?` ⚠ Kolom tanpa mapel TIDAK disimpan: ${a.uc.join(', ')}.`:'')+(a.bad?` ${a.bad} sel dilewati (kosong/di luar 1-100/siswa ganda atau tidak ditemukan).`:'')}});
+{const bF=$('#bFoto');if(bF)bF.onclick=()=>{const f=files[cur];if(f){foto.k=metaOf(f).kelas||foto.k;foto.pf=fotoCls().indexOf(f)}foto.res=null;foto.imgs=[];ai.t='foto';show('ai')}}
+
 /* =====================================================================
    PANDUAN PER MENU  (ditambahkan; tidak mengubah fitur yang sudah ada)
    Panduan tampil sebagai kartu lipat di bawah judul setiap menu.
@@ -1572,15 +1834,16 @@ cek:{t:'Pemeriksa Kelengkapan',
 
 ai:{t:'Asisten AI',
  i:'Kumpulan fitur berbasis AI (Claude) untuk menulis deskripsi, menganalisis nilai, merancang kokurikuler, menjawab pertanyaan data, dan membaca daftar siswa dari foto atau PDF.',
- s:['Buka tab <b>🔑 Pengaturan</b>, isi <b>API key Anthropic</b> (diawali <code>sk-ant-</code>) dan nama model. Key disimpan hanya di browser ini.',
+ s:['Buka tab <b>🔑 Pengaturan</b>, isi <b>API key</b>: Anthropic (diawali <code>sk-ant-</code>) atau Google Gemini (diawali <code>AIza</code>). Nama model boleh dibiarkan untuk Gemini. Klik di luar kotak agar key tersimpan. Tanpa key, semua fitur AI tidak jalan.',
     '<b>✍️ Penulis Deskripsi</b>: pilih kelas, semester, jenis (Deskripsi Kokurikuler atau Catatan Wali Kelas), dan nada, lalu <b>Buat dengan AI</b>. Periksa hasilnya, lalu klik <b>Terapkan</b>. Isi capaian di menu Kokurikuler lebih dulu agar hasilnya relevan.',
     '<b>📝 Deskripsi Capaian Mapel</b>: pilih file nilai, klik <b>Buat dengan AI</b>, lalu <b>Terapkan</b>. Hasil dipakai di Deskripsi Raport dan Cetak Raport. <b>Kembalikan ke otomatis</b> membatalkannya.',
     '<b>📈 Analisis Nilai AI</b>: atur ambang nilai lalu minta analisis. Yang dikirim hanya ringkasan per kelas dan mapel, tanpa nama siswa.',
     '<b>🧩 Perancang Kokurikuler</b>: isi tema, durasi, dan centang dimensi; AI menyusun tujuan, kegiatan, instrumen, dan rubrik. Klik <b>Terapkan</b> untuk memasukkannya ke menu Kokurikuler.',
     '<b>💬 Tanya Data</b>: tulis pertanyaan (contoh "siapa 5 siswa dengan rata-rata terendah di kelas 4?"). Nama siswa dikirim sebagai kode anonim, kecuali Anda mencentang opsi mengirim nama asli.',
-    '<b>📷 Impor Pintar</b>: centang persetujuan, unggah foto, PDF, atau Excel daftar siswa, periksa tabel hasil bacaan (perbaiki sel, hilangkan centang untuk melewati baris), lalu klik <b>Tambahkan ke Data Siswa</b>.'],
+    '<b>📷 Impor Pintar</b>: centang persetujuan, unggah foto, PDF, atau Excel daftar siswa, periksa tabel hasil bacaan (perbaiki sel, hilangkan centang untuk melewati baris), lalu klik <b>Tambahkan ke Data Siswa</b>.',
+    '<b>📸 Foto Nilai</b> (beda dengan Impor Pintar, yang khusus daftar siswa): unggah dulu file nilai .xlsx di Input Nilai, pilih kelas, pilih foto kertas nilai, putar bila terputar, centang persetujuan, klik <b>Baca dengan AI</b>, periksa tabel <b>Kelengkapan nilai per mapel</b>, sel merah, dan baris bertanda ⚠, lalu klik <b>Masukkan ke Input Nilai</b>. Judul kolom seperti B.Sunda/Mulok/B.Daerah dikenali sebagai Muatan Lokal Bahasa Daerah, dan S.Rupa/S.Tari/S.Musik sebagai Seni Rupa/Seni Tari/Seni Musik. Bacaan kedua dilakukan per kolom (cara berbeda dari bacaan pertama per baris). Kolom yang hasilnya berbeda dibaca ulang khusus, lalu dipakai suara terbanyak. Bila nilai tampak tertukar antar kolom, aplikasi memindahkannya otomatis ke kolom yang jumlahnya sama dengan rekap kertas, dan tombol <b>Baca ulang kolom yang jumlahnya tidak cocok</b> membaca ulang hanya kolom bermasalah. Kolom <b>Cek jumlah kolom</b> membandingkan hasil baca dengan baris rekap Jumlah di kertas: bila selisih, ada angka di kolom itu yang salah baca.'],
  n:['Fitur AI butuh internet. Menu lain di aplikasi tetap berjalan tanpa API key.','Selalu baca dan koreksi hasil AI sebelum diterapkan ke raport.'],
- w:['Pemakaian API dihitung oleh akun Anthropic Anda.','Pada Impor Pintar, isi foto atau PDF (termasuk nama siswa) dikirim ke Anthropic karena AI harus membacanya.','API key ikut tersimpan di file backup. Simpan file backup dengan aman.'],
+ w:['Pemakaian API dihitung oleh akun penyedia AI Anda (Anthropic atau Google).','Pada Impor Pintar, isi foto atau PDF (termasuk nama siswa) dikirim ke Anthropic karena AI harus membacanya.','API key ikut tersimpan di file backup. Simpan file backup dengan aman.'],
  g:[['koku','Kokurikuler'],['mdidik','Data Siswa'],['backup','Backup Data']]},
 
 kaldik:{t:'Kaldik Jawa Barat',
