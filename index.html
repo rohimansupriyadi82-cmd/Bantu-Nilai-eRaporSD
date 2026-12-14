@@ -309,7 +309,8 @@ async function readFile(file){
   for(const [ref] of cells){const m=ref.match(/^([A-Z]+)(\d+)$/);if(+m[2]>=4&&+m[2]<=7)maxCol=Math.max(maxCol,colN(m[1]))}
   const tps=[],fcols=[];
   for(let c=8;c<=maxCol;c++){const L=colL(c);const h=[4,5,6].map(r=>txt(L+r)).join(' ');
-    if(fOf(L+'7')||/valid|hitung/i.test(h)){fcols.push(c);continue}
+    const hs=[4,5,6].map(r=>txt(L+r).trim()),isTP=/^TP/i.test(hs[2]),hdrF=!isTP&&hs.some(x=>x.length<=40&&/(^|\s)(valid|hitung)/i.test(x));
+    if(fOf(L+'7')||hdrF){fcols.push(c);continue}
     if(h.trim())tps.push({c,L,id:txt(L+4),text:txt(L+5),kode:txt(L+6)||'TP'+(tps.length+1)});
   }
   if(!tps.length)throw new Error('Kolom TP tidak ditemukan');
@@ -456,13 +457,14 @@ $('#bAuto').onclick=()=>{const f=files[cur];f.students.forEach(s=>auto(f,s));ren
 
 /* ---------- unggah ---------- */
 async function addFiles(list){
-  msg('');const err=[];
+  msg('');const err=[],ok=[],upd=[];
   for(const file of list){
     if(!/\.xlsx$/i.test(file.name)){err.push(`${file.name}: bukan file .xlsx`);continue}
     try{const f=await readFile(file);const i=files.findIndex(x=>x.name===f.name);
-      if(i>=0)files[i]=f;else files.push(f);cur=i>=0?i:files.length-1}
+      if(i>=0){files[i]=f;upd.push(file.name)}else{files.push(f);ok.push(file.name)}cur=i>=0?i:files.length-1}
     catch(e){err.push(`${file.name}: ${e.message||'format tidak dikenali'}`)}
   }
+  window.__imp={total:list.length,ok,upd,err};
   render();if(err.length)msg('Gagal dibaca: '+err.join('; '));
 }
 const dz=$('#drop');
@@ -669,7 +671,7 @@ const nk=x=>String(x||'').toLowerCase().replace(/kelas|\s+/g,'');
 const z0=x=>String(x||'').replace(/^0+/,'');
 const mIdx=m=>{const x=MAPEL.indexOf(m);return x<0?99:x};
 const metaOf=f=>{
-  for(const n of [f.outName,f.name]){const m=(n||'').match(/^f_nilai_\s*(.+?)\s*_(.+?)(\.xlsx)?$/i);if(m)return{kelas:m[1].trim(),mapel:m[2].replace(/_/g,' ').replace(/\s+/g,' ').trim()}}
+  for(const n of [f.outName,f.name]){const m=(n||'').match(/^f_nilai_\s*(.+?)\s*_(.+?)(\.xlsx)?$/i);if(m)return{kelas:m[1].replace(/\s+/g,' ').trim(),mapel:m[2].replace(/_/g,' ').replace(/\s+/g,' ').trim()}}
   const m=(f.title||'').match(/RAPOR\s+(.+?),\s*KELAS\s+(?:KELAS\s+)?(\d+\s*\w?)/i);
   if(m)return{kelas:'Kelas '+m[2].trim().toUpperCase(),mapel:m[1].trim().toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/ Dan /g,' dan ')};
   return{kelas:'',mapel:f.name.replace(/\.xlsx$/i,'')};
@@ -6276,6 +6278,23 @@ function exportUI(){
   be.onclick=expFile;bz.onclick=expKelas;
   if(!$q('#bZipAll')){const n=document.createElement('button');n.id='bZipAll';n.type='button';n.textContent='🗂 Semua kelas (ZIP)';n.title='Satu ZIP berisi satu folder per kelas';n.onclick=expSemua;bz.insertAdjacentElement('afterend',n)}
 }
+
+/* ===== Laporan impor: tampil menetap, menyebut file yang gagal beserta alasannya ===== */
+function laporan(){
+  const r=window.__imp;if(!r)return;window.__imp=null;
+  let box=$q('#impRep');
+  if(!box){box=document.createElement('div');box.id='impRep';box.className='card noprint';const d=$q('#drop');if(d)d.insertAdjacentElement('afterend',box);else return}
+  const n=r.ok.length+r.upd.length,gagal=r.err.length;
+  const grp={};files.forEach(f=>{const k=klsOf(f);grp[k]=(grp[k]||0)+1});
+  const kl=Object.entries(grp).map(([k,v])=>`${esc(k)}: ${v} mapel`).join(' · ');
+  box.style.borderColor=gagal?'#fca5a5':'#86efac';
+  box.innerHTML=`<button type="button" id="impRepX" style="float:right" title="Tutup">✕</button><b>📥 Hasil impor: ${n} dari ${r.total} file terbaca${gagal?`, <span style="color:#b91c1c">${gagal} gagal</span>`:' ✔'}</b>`+
+   (r.upd.length?`<div class="w">${r.upd.length} file bernama sama sudah ada, jadi diperbarui (bukan ditambah): ${r.upd.map(esc).join('; ')}</div>`:'')+
+   (gagal?`<ul style="margin:6px 0 0;padding-left:20px;color:#991b1b">${r.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="w">Perbaiki atau unduh ulang file yang gagal dari e-Rapor, lalu seret lagi hanya file tersebut. File yang sudah terbaca tidak hilang.</div>`:'')+
+   `<div style="margin-top:6px;font-size:12.5px;color:#475569">Total di aplikasi: ${files.length} file · ${kl}</div>`;
+}
+document.addEventListener('click',e=>{if(e.target.id==='impRepX'){const x=$q('#impRep');if(x)x.remove()}});
+{const t=addFiles;addFiles=async l=>{await t(l);laporan()}}
 let raf=0;const sched=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(apply)};
 document.addEventListener('change',e=>{
   if(e.target.id!=='rbSel')return;
