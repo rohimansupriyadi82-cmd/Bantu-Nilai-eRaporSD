@@ -238,7 +238,7 @@ button.kel{font-size:11px;padding:2px 8px;margin-left:8px;border-color:#fca5a5;c
   <div id="msg"></div>
   <div id="app" hidden>
     <div id="tabs"></div>
-    <div class="bar2"><button id="bAuto" class="bb">⟳ Terapkan aturan TP</button><button id="bImp" class="bg">⊕ Import NISN + Nilai</button><button id="bFoto" class="bg" title="Foto kertas nilai, AI memasukkan angkanya">📸 Foto Nilai</button><button id="bSet" class="bp">⚙ Pengaturan aturan TP</button><span class="sp"></span><button id="bExp" class="bg">📗 Ekspor file ini</button><button id="bZip" class="bb">🗜 Ekspor semua (ZIP)</button></div>
+    <div class="bar2"><button id="bAuto" class="bb">⟳ Terapkan aturan TP</button><button id="bImp" class="bg">⊕ Import NISN + Nilai</button><button id="bFoto" class="bg" title="Foto kertas nilai, AI memasukkan angkanya">📸 Foto Nilai</button><button id="bSet" class="bp">⚙ Pengaturan aturan TP</button><button id="bReset" class="bg" title="Kosongkan nilai yang sudah diimpor">🧹 Reset nilai</button><span class="sp"></span><button id="bExp" class="bg">📗 Ekspor file ini</button><button id="bZip" class="bb">🗜 Ekspor semua (ZIP)</button></div>
     <div class="card" id="nmCard"><h2>📝 Nama file ekspor (untuk diimpor ke e-Rapor)</h2>
       <div class="bar"><label>Kelas <input id="nmKelas" placeholder="Kelas 1 A" size="12"></label><label>Mata pelajaran <select id="nmMapel"></select></label><button id="nmBuat" class="bb">Buat nama</button><button id="nmAsli">Kembalikan nama asli</button></div>
       <input id="nmOut" aria-label="Nama file hasil ekspor" spellcheck="false">
@@ -256,6 +256,15 @@ button.kel{font-size:11px;padding:2px 8px;margin-left:8px;border-color:#fca5a5;c
 <div id="ft">Integritas Data, Kunci Sukses Pendidikan<br><small style="font:600 12px system-ui;opacity:.85">Created Rohiman Supriyadi · Dikembangkan untuk membantu inputan di Aplikasi e-Rapor SD</small></div>
 <div style="display:none"><span>Created Rohiman Supriyadi</span></div>
 
+<dialog id="dReset"><h2>🧹 Reset nilai</h2>
+  <p>Mengosongkan nilai dan centang TP yang sudah masuk ke aplikasi. File, nama siswa, dan pengaturan tidak dihapus.</p>
+  <div style="display:grid;gap:6px;margin:8px 0">
+  <label><input type="radio" name="rsL" value="mapel" checked> Mapel ini saja: <b id="rsM"></b></label>
+  <label><input type="radio" name="rsL" value="kelas"> Semua mapel <b id="rsK"></b></label>
+  <label><input type="radio" name="rsL" value="semua"> Semua kelas dan semua mapel (<b id="rsS"></b> file)</label></div>
+  <label style="display:block;margin:6px 0"><input type="checkbox" id="rsCad" checked> Unduh cadangan dulu (disarankan, bisa dipulihkan lewat menu Backup Data)</label>
+  <div class="bar" style="margin-top:8px"><span class="sp"></span><button id="rsNo">Batal</button><button id="rsOk" class="p">Reset sekarang</button></div>
+</dialog>
 <dialog id="dImp"><h2>Impor NISN + Nilai</h2>
   <p>Tempel dua kolom dari Excel (NISN lalu Nilai), satu siswa per baris.</p>
   <textarea id="taImp" placeholder="0012345678&#9;85"></textarea>
@@ -5780,6 +5789,7 @@ let siap=false;
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('ernilai-file',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const io=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=()=>no(t.error)})};
 const sync=async()=>{if(!siap)return;try{await io('readwrite',s=>s.put(files.filter(f=>f.raw).map(f=>({name:f.name,raw:f.raw})),'all'));localStorage.setItem('ernilai-idb','1')}catch(e){msg('File tidak bisa disimpan otomatis di browser ini.')}};
+const PX=t=>new DOMParser().parseFromString(t,'application/xml');
 /* ---- pemulihan nilai ---- */
 const sumberNilai=f=>{const o=[],rk={aman:0,ernilai:1,'ernilai-simpan':2,'ernilai-lama':3};
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=k&&k.match(/^(ernilai|ernilai-simpan|ernilai-lama|ernilai-aman):(.+)\|([^|]*)$/);if(!m)continue;
@@ -5795,10 +5805,10 @@ function pulihkan(f){
   if(n)persist(f);return n}
 async function nilaiDariXlsx(file){
   const zip=await JSZip.loadAsync(await file.arrayBuffer()),rd=async p=>{const z=zip.file(p);return z?await z.async('string'):null};
-  const shs=[...P(await rd('xl/workbook.xml')).getElementsByTagName('sheet')],sh=shs.find(x=>x.getAttribute('name')==='Worksheet')||shs[0];
-  const tg=[...P(await rd('xl/_rels/workbook.xml.rels')).getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===sh.getAttribute('r:id')).getAttribute('Target');
-  const sx=await rd('xl/sharedStrings.xml'),ss=sx?[...P(sx).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
-  const doc=P(await rd(tg.startsWith('/')?tg.slice(1):'xl/'+tg)),cells=new Map();
+  const shs=[...PX(await rd('xl/workbook.xml')).getElementsByTagName('sheet')],sh=shs.find(x=>x.getAttribute('name')==='Worksheet')||shs[0];
+  const tg=[...PX(await rd('xl/_rels/workbook.xml.rels')).getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===sh.getAttribute('r:id')).getAttribute('Target');
+  const sx=await rd('xl/sharedStrings.xml'),ss=sx?[...PX(sx).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  const doc=PX(await rd(tg.startsWith('/')?tg.slice(1):'xl/'+tg)),cells=new Map();
   for(const c of doc.getElementsByTagName('c'))cells.set(c.getAttribute('r'),c);
   const txt=ref=>{const c=cells.get(ref);if(!c)return'';const t=c.getAttribute('t');
     if(t==='inlineStr')return[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');
@@ -5823,6 +5833,33 @@ document.addEventListener('click',e=>{
   else if(e.target.id==='bDariLama'){fLama=files[cur];if(fLama)inpLama.click()}});
 const baca=readFile;readFile=async file=>{const raw=await file.arrayBuffer(),f=await baca(file);f.raw=raw;f.outName=load('ernilai-nm:'+f.name)||f.name;betulNama(f);
   const n=pulihkan(f);if(n)window.__pl=(window.__pl||0)+n;vault(f);return f};
+/* ---- reset nilai ---- */
+const kosongRaw=async f=>{if(!f.raw)return;
+  const zip=await JSZip.loadAsync(f.raw),doc=PX(await zip.file(f.path).async('string')),rows=new Map(),cols=['G',...f.tps.map(t=>t.L)];
+  for(const r of doc.getElementsByTagName('row'))rows.set(+r.getAttribute('r'),r);
+  (f.semua||f.students).forEach(s=>{const row=rows.get(s.r);if(!row)return;
+    for(const c of row.children)if(cols.includes(c.getAttribute('r').replace(/\d+$/,''))){for(const ch of [...c.children])if(ch.localName!=='f')c.removeChild(ch);c.removeAttribute('t')}});
+  zip.file(f.path,'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,''));
+  f.raw=await zip.generateAsync({type:'arraybuffer'})};
+async function resetNilai(lingkup,cadangan){
+  const f0=files[cur],fs=lingkup==='mapel'?[f0]:lingkup==='kelas'?fileKelas(klsOf(f0)).map(x=>x[0]):files.slice();
+  if(cadangan){const o={};Object.keys(localStorage).filter(k=>k.startsWith('ernilai')&&k!=='ernilai-ai').forEach(k=>o[k]=localStorage.getItem(k));dl(new Blob([JSON.stringify(o)],{type:'application/json'}),'cadangan-sebelum-reset.json')}
+  const desk=load('ernilai-desk')||{};let n=0;
+  for(const f of fs){
+    ['ernilai:','ernilai-simpan:','ernilai-aman:','ernilai-lama:'].forEach(p=>localStorage.removeItem(p+f.name+'|'+f.key));
+    delete desk[f.name];
+    (f.semua||f.students).forEach(x=>{if(x.nilai!=null)n++;x.nilai=null;x.sel={};x.manual=false;x.asli=null;x.selAsli={}});
+    await kosongRaw(f);persist(f);initSimpan(f);
+  }
+  save('ernilai-desk',desk);await sync();render();
+  msg(`🧹 Reset selesai: ${n} nilai dari ${fs.length} file dikosongkan.`+(cadangan?' Cadangan sudah diunduh.':''))}
+document.addEventListener('click',e=>{const id=e.target.id;
+  if(id==='bReset'){const f=files[cur];if(!f)return;$('#rsM').textContent=metaOf(f).mapel+' '+metaOf(f).kelas;$('#rsK').textContent=klsOf(f);$('#rsS').textContent=files.length;$('#dReset').showModal()}
+  else if(id==='rsNo')$('#dReset').close();
+  else if(id==='rsOk'){const l=document.querySelector('input[name=rsL]:checked').value,cad=$('#rsCad').checked,
+      t=l==='mapel'?'mapel ini':l==='kelas'?'semua mapel '+klsOf(files[cur]):'SEMUA kelas dan mapel';
+    if(!confirm(`Kosongkan nilai ${t}?\n\nNilai yang dikosongkan tidak bisa dibatalkan${cad?' (kecuali dari file cadangan yang akan diunduh)':''}.`))return;
+    $('#dReset').close();resetNilai(l,cad)}});
 const tambah=addFiles;addFiles=async l=>{window.__pl=0;await tambah(l);if(window.__pl)msg(`🛟 ${window.__pl} nilai yang sempat kosong dipulihkan otomatis dari penyimpanan browser. Periksa, lalu klik Simpan Nilai.`);await sync()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-del]'))setTimeout(sync)});
 (async()=>{try{
