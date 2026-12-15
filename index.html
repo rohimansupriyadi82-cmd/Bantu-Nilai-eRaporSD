@@ -209,6 +209,10 @@ td[data-rb$="B"]:nth-child(2)::after{background:#fde7b0;color:#7c4a03}
 #simpanBar button:disabled{opacity:.45;cursor:default}
 #asalBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px}
 #asalBar p{flex-basis:100%;margin:0;color:#b45309;font-weight:700}
+#keluarBox details{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+#keluarBox summary{cursor:pointer;font-weight:700}
+#keluarBox div{margin-top:6px}
+button.kel{font-size:11px;padding:2px 8px;margin-left:8px;border-color:#fca5a5;color:#b91c1c}
 #bSimpan{font-size:15px;padding:10px 22px}
 #tb tr.ubah td:first-child{box-shadow:inset 4px 0 0 #f59e0b}
 #tb tr.ubah input.nil{background:#fef3c7;border-color:#f59e0b}
@@ -241,6 +245,7 @@ td[data-rb$="B"]:nth-child(2)::after{background:#fde7b0;color:#7c4a03}
       <small>Format e-Rapor: <b>f_nilai_ Kelas 1 A _Nama_Mapel.xlsx</b>. Nama bisa diedit bebas, tetapi harus sama dengan kelas dan mapel template yang diunduh dari e-Rapor.</small></div>
     <div class="card"><h2 id="ttl"></h2><div class="tpl" id="tpl"></div></div>
     <div class="bar" id="sum"></div>
+    <div id="keluarBox" class="noprint"></div>
     <div id="asalBar" class="noprint"></div>
     <div class="wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
     <div id="simpanBar" class="noprint" role="status"><span id="simpanInfo"></span><span class="sp"></span><button id="bBatal" type="button">↩ Batalkan perubahan</button><button id="bSimpan" type="button" class="bg" title="Ctrl+S">💾 Simpan Nilai</button></div>
@@ -359,7 +364,7 @@ async function readFile(file){
   if(cocok||(mode==='T'&&!lama))persist(f);
   else if(lama){if(!load('ernilai-lama:'+f.name+'|'+key))save('ernilai-lama:'+f.name+'|'+key,d);
     setTimeout(()=>alert('Jumlah siswa di '+f.name+' berbeda dengan data tersimpan versi lama, jadi nilai lama tidak dipasang otomatis agar tidak tertukar. Data lama tetap disimpan. Mohon periksa nilai.'))}
-  skGet(f);initSimpan(f);
+  skGet(f);initSimpan(f);saring(f);
   return f;
 }
 
@@ -406,7 +411,7 @@ function render(){
   const cd=f.tps.map(t=>`<th title="${esc(t.text)}">${esc(t.kode)}</th>`).join('');
   $('#th').innerHTML=`<tr><th rowspan="2">No</th><th rowspan="2">Nama</th><th rowspan="2">NISN</th><th rowspan="2">Nilai</th><th colspan="${n}">TP Tercapai Optimal</th><th colspan="${n}">TP Perlu Peningkatan</th><th rowspan="2">Status</th></tr><tr>${cd}${cd}</tr>`;
   $('#tb').innerHTML=f.students.map((s,i)=>{const cb=k=>f.tps.map((_,x)=>`<td class="c"><input type="checkbox" data-i="${i}" data-t="${x}" data-k="${k}"></td>`).join('');
-    return `<tr data-i="${i}"><td class="c">${i+1}</td><td>${esc(s.nama)}</td><td class="c">${esc(s.nisn)}</td><td class="c"><input class="nil" inputmode="numeric" data-i="${i}" value="${s.nilai??''}" aria-label="Nilai ${esc(s.nama)}"></td>${cb('T')}${cb('R')}<td class="ss c"></td></tr>`}).join('');
+    return `<tr data-i="${i}"><td class="c">${i+1}</td><td>${esc(s.nama)} <button type="button" class="kel" data-keluar="${i}" title="Siswa keluar/mutasi: hapus dari rekap">🚪 Keluar</button></td><td class="c">${esc(s.nisn)}</td><td class="c"><input class="nil" inputmode="numeric" data-i="${i}" value="${s.nilai??''}" aria-label="Nilai ${esc(s.nama)}"></td>${cb('T')}${cb('R')}<td class="ss c"></td></tr>`}).join('');
   f.students.forEach((_,i)=>paint(i));
   summary();fillNm(f);
 }
@@ -489,6 +494,7 @@ function barSimpan(){
   $('#bSimpan').disabled=$('#bBatal').disabled=!n;
   const f=files[cur];
   if(f)barAsal(f);
+  barKeluar();
   if(f)[...$('#tb').children].forEach(tr=>{const s=f.students[+tr.dataset.i];if(s)tr.classList.toggle('ubah',berubah(f,s))});
 }
 /* asal angka: isi file xlsx, atau diisi/diubah di aplikasi (ketik, Foto Nilai, impor) */
@@ -560,6 +566,31 @@ $('#bSimpan').onclick=simpanNilai;
 $('#bBatal').onclick=batalNilai;
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&page==='input'&&files.length){e.preventDefault();simpanNilai()}});
 
+/* ---------- siswa keluar / mutasi ---------- */
+const dKeluar=()=>load('ernilai-keluar')||[];
+/* f.semua = isi file asli; f.students = tanpa siswa yang sudah keluar */
+function saring(f){f.semua=f.semua||f.students;const k=new Set(dKeluar().map(x=>x.key));f.students=f.semua.filter(s=>!k.has(sid(s)))}
+function keluarkan(i){
+  const s=files[cur].students[i];if(!s)return;
+  if(!confirm(`Keluarkan ${s.nama} (NISN ${s.nisn||'-'}) karena keluar/mutasi?\n\nNamanya hilang dari semua mata pelajaran, Rekap, Leger, Raport, Data Siswa, dan file ekspor. Bisa dikembalikan lagi.`))return;
+  const key=sid(s),M=getM(),milik=x=>sid(x)===key,master=M.siswa.filter(milik);
+  if(master.length){M.siswa=M.siswa.filter(x=>!milik(x));setM(M)}
+  save('ernilai-keluar',[...dKeluar().filter(x=>x.key!==key),{key,nisn:s.nisn,nama:s.nama,kelas:metaOf(files[cur]).kelas,master}]);
+  files.forEach(saring);render();msg(`${s.nama} sudah dikeluarkan dari daftar.`);
+}
+function kembalikan(key){
+  const x=dKeluar().find(a=>a.key===key);if(!x)return;
+  if(x.master?.length){const M=getM();M.siswa.push(...x.master.filter(m=>!M.siswa.some(y=>sid(y)===sid(m))));setM(M)}
+  save('ernilai-keluar',dKeluar().filter(a=>a.key!==key));
+  files.forEach(saring);render();msg(`${x.nama} dikembalikan ke daftar.`);
+}
+function barKeluar(){
+  const l=dKeluar(),box=$('#keluarBox'),buka=box.querySelector('details')?.open;
+  box.innerHTML=l.length?`<details${buka?' open':''}><summary>🚪 Siswa keluar/mutasi: ${l.length} (tidak ikut rekap)</summary>${l.map((x,i)=>`<div>${esc(x.nama)} · ${esc(x.nisn||'-')} · ${esc(x.kelas||'-')} <button type="button" data-balik="${i}">↺ Kembalikan</button></div>`).join('')}</details>`:'';
+}
+$('#tb').addEventListener('click',e=>{const b=e.target.closest('[data-keluar]');if(b)keluarkan(+b.dataset.keluar)});
+$('#keluarBox').addEventListener('click',e=>{const b=e.target.closest('[data-balik]');if(b)kembalikan(dKeluar()[+b.dataset.balik].key)});
+
 /* ---------- unggah ---------- */
 async function addFiles(list){
   msg('');const err=[],ok=[],upd=[];
@@ -624,6 +655,7 @@ $('#setOk').onclick=()=>{
 
 /* ---------- ekspor ---------- */
 function build(f){
+  if(f.semua&&f.semua.length!==f.students.length)f=window.subsetXlsx({...f,students:f.semua},f.students);
   const d=f.doc,mk=(n,t)=>{const e=d.createElementNS(NS,n);if(t!=null)e.textContent=t;return e};
   const setC=(ref,kind,val)=>{
     let c=f.cells.get(ref);
@@ -1240,7 +1272,7 @@ async function zipSemua(info){
   for(const t of ['siswa','pegawai'])if(M[t].length)await dlTpl(t,b=>z.file('04_Data_Master/Data_'+(t==='siswa'?'Siswa':'Pegawai')+'/data-'+t+'.xlsx',b));
   z.file('04_Data_Master/Data_Sekolah/data-sekolah.csv',csvT([['Isian','Nilai'],...Object.entries(M.sekolah).filter(([k])=>k!=='logo')]));
   const nmS=n=>M.siswa.find(x=>z0(x.nisn)===z0(n))?.nama||files.flatMap(f=>f.students).find(x=>z0(x.nisn)===z0(n))?.nama||'';
-  z.file('05_Ekskul_Kehadiran/ekskul-kehadiran.csv',csvT([['NISN','Nama','Ekskul 1','Keterangan 1','Ekskul 2','Keterangan 2','Sakit','Izin','Tanpa Keterangan','Kokurikuler','Catatan Wali Kelas'],...Object.entries(D).map(([n,d])=>[n,nmS(n),d.x1n,ketOf(d,1),d.x2n,ketOf(d,2),d.s,d.i,d.a,kokOf(D,n,nmS(n),M.siswa.find(x=>z0(x.nisn)===z0(n))?.kelas||files.map(f=>f.students.some(x=>z0(x.nisn)===z0(n))&&metaOf(f).kelas).find(Boolean)||''),catOf(d)])]));
+  z.file('05_Ekskul_Kehadiran/ekskul-kehadiran.csv',csvT([['NISN','Nama','Ekskul 1','Keterangan 1','Ekskul 2','Keterangan 2','Sakit','Izin','Tanpa Keterangan','Kokurikuler','Catatan Wali Kelas'],...Object.entries(D).filter(([n])=>!dKeluar().some(x=>x.key===z0(n))).map(([n,d])=>[n,nmS(n),d.x1n,ketOf(d,1),d.x2n,ketOf(d,2),d.s,d.i,d.a,kokOf(D,n,nmS(n),M.siswa.find(x=>z0(x.nisn)===z0(n))?.kelas||files.map(f=>f.students.some(x=>z0(x.nisn)===z0(n))&&metaOf(f).kelas).find(Boolean)||''),catOf(d)])]));
   const bk={};Object.keys(localStorage).filter(k=>k.startsWith('ernilai')&&k!=='ernilai-ai').forEach(k=>bk[k]=localStorage.getItem(k));
   z.file('06_Backup/backup-ernilai.json',JSON.stringify(bk));
   dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'e-rapor-semua-berkas.zip');
@@ -6312,7 +6344,7 @@ function apply(){
     const na=f.students.filter(s=>c.map[sid(s)]==='A').length,nb=f.students.length-na;
     html=`<b>🏷 Rombel:</b><select id="rbSel"><option value="*">Semua (${f.students.length})</option><option value="A">${esc(lab)}A (${na})</option><option value="B">${esc(lab)}B (${nb})</option></select>`+
       `<button id="rbSwap" type="button" title="Tukar seluruh siswa A menjadi B dan sebaliknya">⇄ Tukar A↔B</button><button id="rbRe" type="button" title="Bagi ulang: siswa yang nilainya terisi menjadi A, sisanya B">↻ Deteksi ulang</button><button id="rbOff" type="button">Gabung satu kelas</button>`+
-      `<small>Siswa bernilai otomatis masuk ${esc(lab)}A, sisanya ${esc(lab)}B, dan pembagian ini tetap meski nilai ${esc(lab)}B diisi nanti. Klik dua kali pada nama siswa untuk memindahkan rombelnya. Ekspor Excel dan ZIP mengikuti pilihan rombel ini.</small>`;
+      `<small>Siswa bernilai otomatis masuk ${esc(lab)}A, sisanya ${esc(lab)}B, dan pembagian ini tetap meski nilai ${esc(lab)}B diisi nanti. Klik dua kali pada nama siswa untuk memindahkan rombelnya. Pilihan rombel hanya untuk tampilan. File ekspor e-Rapor selalu memuat seluruh siswa ${esc(kl)} (A dan B).</small>`;
   }else if(!hasLetter(kl)){
     html=`<b>🏷 Rombel:</b><span>${esc(kl)} belum dipisah.</span><button id="rbOn" type="button">✂ Pisahkan A / B (nilai terisi = A)</button>`;
   }else html='';
@@ -6344,7 +6376,7 @@ function keepOf(f){
   const fl=filt(f);if(fl==='*')return f.students.slice();
   const c=M[klsOf(f)];return f.students.filter(s=>c.map[sid(s)]===fl);
 }
-const kName=k=>{const fl=filt(fileKelas(k)[0][0]);return fl==='*'?k:k+fl};
+const kName=k=>k;
 const refRow=(r,o,n)=>r.replace(/(\$?[A-Z]{1,3}\$?)(\d+)/g,(m,c,d)=>+d===o?c+n:m);
 /* salinan lembar hanya berisi siswa terpilih; baris dirapatkan agar tidak ada celah */
 function subset(f,keep){
@@ -6374,12 +6406,26 @@ function subset(f,keep){
     if(c&&o&&[null,'n'].includes(o.getAttribute('t'))&&+((o.getElementsByTagName('v')[0]||{}).textContent)===s.r-first+1){const v=c.getElementsByTagName('v')[0];if(v)v.textContent=i+1}});
   const dm=doc.getElementsByTagName('dimension')[0];
   if(dm)dm.setAttribute('ref',dm.getAttribute('ref').replace(/(\d+)$/,x=>Math.max(first,+x-cut)));
-  return Object.assign({},f,{doc,cells,rows,students:keep.map((s,i)=>Object.assign({},s,{r:first+i}))});
+  return Object.assign({},f,{doc,cells,rows,semua:null,students:keep.map((s,i)=>Object.assign({},s,{r:first+i}))});
 }
-const buildSel=async f=>window.build(subset(f,keepOf(f)));
+window.subsetXlsx=subset;
+/* e-Rapor mengenal satu kelas: file ekspor selalu memuat SEMUA siswa template (rombel A dan B) */
+function isiTP(f){
+  let ubah=false;
+  f.students.forEach(s=>{if(s.nilai!=null&&s.nilai>=1&&s.nilai<=100&&!Object.keys(s.sel).length){s.manual=false;auto(f,s);ubah=true}});
+  if(ubah)persist(f);
+}
+const buildSel=async f=>{isiTP(f);return window.build(f)};
 function cekKosong(fs){
-  let t=0,k=0;fs.forEach(f=>keepOf(f).forEach(s=>{const x=stat(f,s).k;if(x==='t')t++;else if(x==='k')k++}));
-  return !(t||k)||confirm(`Masih ada ${t} siswa tidak valid dan ${k} siswa belum diisi nilainya.\nTetap ekspor?`);
+  const d=[];
+  fs.forEach(f=>{
+    isiTP(f);
+    const c=M[klsOf(f)],n={};
+    f.students.forEach(s=>{if(stat(f,s).k==='v')return;const r=c&&!c.off&&c.map[sid(s)]||'';n[r]=(n[r]||0)+1});
+    const t=Object.entries(n).map(([r,j])=>(r?`rombel ${r}: `:'')+j+' siswa').join(', ');
+    if(t)d.push(`• ${metaOf(f).mapel} ${klsOf(f)} — ${t}`);
+  });
+  return !d.length||confirm(`Masih ada nilai/TP yang belum lengkap:\n${d.slice(0,12).join('\n')}${d.length>12?`\n…dan ${d.length-12} mapel lain`:''}\n\nSiswa tersebut tidak akan terisi di e-Rapor. Tetap ekspor?`);
 }
 async function expFile(){
   const f=files[cur];if(!f||!cekKosong([f]))return;
@@ -6404,7 +6450,7 @@ async function expSemua(){
 function exportUI(){
   const f=files[cur],bz=$q('#bZip'),be=$q('#bExp');if(!f||!bz||!be)return;
   const k=klsOf(f),fl=filt(f),lab=fl==='*'?'':' · '+short(k)+fl;
-  const t1='📗 Ekspor file ini'+lab,t2='🗜 Ekspor '+kName(k)+' (ZIP)';
+  const t1='📗 Ekspor file ini',t2='🗜 Ekspor '+kName(k)+' (ZIP)';
   if(be.textContent!==t1)be.textContent=t1;
   if(bz.textContent!==t2)bz.textContent=t2;
   bz.title='Satu ZIP berisi semua mapel '+kName(k)+', diberi nama "Nilai '+kName(k)+'.zip"';
@@ -6581,13 +6627,15 @@ function harvest(f){
 }
 if(typeof readFile==='function'){const rf0=readFile;window.readFile=async function(){const f=await rf0.apply(this,arguments);harvest(f);return f}}
 files.forEach(harvest);
+/* rombel "Kelas 5 B" memakai ID e-Rapor dari "Kelas 5" bila belum punya sendiri */
+const cacheKelas=kelas=>{const C=cache(),k=nk(kelas);return C[k]||C[k.replace(/^(\d+)[a-z]$/,'$1')]||{}};
 function idInfo(kelas){
-  const c=cache()[nk(kelas)]||{},map=new Map();
+  const c=cacheKelas(kelas),map=new Map();
   Object.values(c.s||{}).forEach(([nisn,nama,b,cc])=>{const v=[b,cc];if(nisn)map.set(zn(nisn),v);map.set('n:'+lk(nama),v)});
   return{b1:c.b1||'',b2:c.b2||'',c2:c.c2||'',d2:c.d2||'',map,nFile:Object.keys(c.s||{}).length,tp:c.tp||{}};
 }
 function tpOf(kelas,mapel){
-  const t=Object.values((cache()[nk(kelas)]||{}).tp||{}).find(v=>same(v.mapel,mapel));
+  const t=Object.values(cacheKelas(kelas).tp||{}).find(v=>same(v.mapel,mapel));
   return t?t.tps:null;
 }
 const idDari=(info,s)=>info.map.get(zn(s.nisn))||info.map.get('n:'+lk(s.nama))||null;
