@@ -355,7 +355,7 @@ async function readFile(file){
   const seen={};students.forEach(x=>{const k=sid(x);seen[k]=(seen[k]||0)+1;x.id=seen[k]>1?k+'#'+seen[k]:k});
   const sk='ernilai:'+f.name+'|'+key,d=load(sk),lama=Array.isArray(d),cocok=lama&&d.length===students.length;
   students.forEach((s,i)=>{const x=lama?(cocok?d[i]:null):d?.[s.id];
-    if(x){s.nilai=x[0];s.sel=x[1];s.manual=x[2];
+    if(x&&!(x[0]==null&&s.nilai!=null)){s.nilai=x[0];s.sel=x[1];s.manual=x[2];
       /* data lama dari bawaan "semua T": hitung ulang menurut aturan nilai */
       if(lama&&!localStorage.getItem('ernilai-mode')&&!s.manual&&s.nilai!=null&&Object.values(s.sel).filter(v=>v==='T').length===tps.length)auto(f,s)}
     else if(s.nilai!=null&&!Object.keys(s.sel).length)auto(f,s)});
@@ -384,7 +384,9 @@ function stat(f,s){
   if(s.nilai===100)return T>=1&&R===0?{k:'v',t:'Valid'}:{k:'t',t:'Tidak valid',why:'Nilai 100: minimal 1 T, tanpa R'};
   return T>=1&&(R>=1||mode==='T')?{k:'v',t:'Valid'}:{k:'t',t:'Tidak valid',why:'Nilai di bawah 100: minimal 1 T dan 1 R'};
 }
-const persist=f=>{const k='ernilai:'+f.name+'|'+f.key,d=load(k),o=d&&!Array.isArray(d)?d:{};f.students.forEach(s=>o[s.id]=[s.nilai,s.sel,s.manual]);save(k,o);if(files.includes(f))barSimpan()};
+/* brankas: menyimpan nilai terisi terakhir; tidak pernah dikosongkan, dipakai untuk pemulihan */
+const vault=f=>{try{const a='ernilai-aman:'+f.name+'|'+f.key,v=load(a)||{};(f.semua||f.students).forEach(s=>{if(s.nilai!=null)v[s.id]=[s.nilai,s.sel,!!s.manual]});save(a,v)}catch(e){}};
+const persist=f=>{vault(f);const k='ernilai:'+f.name+'|'+f.key,d=load(k),o=d&&!Array.isArray(d)?d:{};f.students.forEach(s=>o[s.id]=[s.nilai,s.sel,s.manual]);save(k,o);if(files.includes(f))barSimpan()};
 
 /* ---------- tampilan ---------- */
 /* pemilih Kelas lalu Mata Pelajaran */
@@ -510,6 +512,7 @@ function barAsal(f){
     ganda=files.filter(g=>g!==f&&nk(metaOf(g).kelas)===nk(metaOf(f).kelas)&&samaMapel(metaOf(g).mapel,mp));
   $('#asalBar').innerHTML=`<div>📄 Sumber: <b>${esc(f.name)}</b><br>${n?`${n} dari ${f.students.length} nilai <b>berbeda dari isi file</b> (diisi lewat ketik, Foto Nilai, atau impor).`:'Semua nilai sama dengan isi file.'}</div>`+
     (n?'<button type="button" id="bAsli">↺ Ambil ulang nilai dari file</button>':'')+
+    (f.students.some(s=>s.nilai==null)?'<button type="button" id="bCari">🛟 Cari nilai yang hilang</button><button type="button" id="bDariLama">📂 Isi yang kosong dari Excel lama</button>':'')+
     (sama.length?`<p>⚠ Nilai ${esc(mp)} <b>sama persis</b> dengan ${esc(sama.map(g=>metaOf(g).mapel).join(', '))}. Periksa, mungkin nilai mapel lain masuk ke sini.</p>`:'')+
     (ganda.length?`<p>⚠ Ada ${ganda.length+1} file untuk ${esc(mp)} di kelas ini (juga: ${esc(ganda.map(g=>g.name).join(', '))}). Tutup file yang tidak dipakai.</p>`:'');
 }
@@ -655,7 +658,10 @@ $('#setOk').onclick=()=>{
 
 /* ---------- ekspor ---------- */
 function build(f){
-  if(f.semua&&f.semua.length!==f.students.length)f=window.subsetXlsx({...f,students:f.semua},f.students);
+  /* hanya siswa bernilai yang dikirim, agar impor tidak mengosongkan nilai yang sudah ada di e-Rapor */
+  {const semua=f.semua||f.students,isi=f.students.filter(s=>s.nilai!=null);
+  if(!isi.length)throw new Error('Belum ada nilai di '+f.name+', tidak diekspor');
+  if(isi.length!==semua.length)f=window.subsetXlsx({...f,students:semua},isi);}
   const d=f.doc,mk=(n,t)=>{const e=d.createElementNS(NS,n);if(t!=null)e.textContent=t;return e};
   const setC=(ref,kind,val)=>{
     let c=f.cells.get(ref);
@@ -691,7 +697,7 @@ async function ekspor(fs,zip){
   if((t||k)&&!confirm(`Masih ada ${t} siswa tidak valid dan ${k} siswa belum diisi nilainya.\nTetap ekspor?`))return;
   try{
     if(!zip)return dl(await build(fs[0]),nmOf(fs[0]));
-    const z=new JSZip();for(const f of fs)z.file(nmOf(f),await build(f));
+    const z=new JSZip();for(const f of fs.filter(g=>g.students.some(s=>s.nilai!=null)))z.file(nmOf(f),await build(f));
     dl(await z.generateAsync({type:'blob'}),'e-rapor-nilai.zip');
   }catch(e){msg('Ekspor gagal: '+e.message)}
 }
@@ -5774,8 +5780,50 @@ let siap=false;
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('ernilai-file',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const io=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=()=>no(t.error)})};
 const sync=async()=>{if(!siap)return;try{await io('readwrite',s=>s.put(files.filter(f=>f.raw).map(f=>({name:f.name,raw:f.raw})),'all'));localStorage.setItem('ernilai-idb','1')}catch(e){msg('File tidak bisa disimpan otomatis di browser ini.')}};
-const baca=readFile;readFile=async file=>{const raw=await file.arrayBuffer(),f=await baca(file);f.raw=raw;f.outName=load('ernilai-nm:'+f.name)||f.name;betulNama(f);return f};
-const tambah=addFiles;addFiles=async l=>{await tambah(l);await sync()};
+/* ---- pemulihan nilai ---- */
+const sumberNilai=f=>{const o=[],rk={aman:0,ernilai:1,'ernilai-simpan':2,'ernilai-lama':3};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=k&&k.match(/^(ernilai|ernilai-simpan|ernilai-lama|ernilai-aman):(.+)\|([^|]*)$/);if(!m)continue;
+    const q=m[2]===f.name&&m[3]===f.key?0:m[2]===f.name?1:(m[3]&&m[3]===f.key)?2:-1;if(q<0)continue;
+    o.push([q*10+(m[1]==='ernilai-aman'?0:m[1]==='ernilai'?1:m[1]==='ernilai-simpan'?2:3),k])}
+  return o.sort((a,b)=>a[0]-b[0]).map(x=>load(x[1])).filter(d=>d&&typeof d==='object')};
+const adaIsi=x=>Array.isArray(x)&&typeof x[0]==='number'&&x[0]>=1&&x[0]<=100;
+function pulihkan(f){
+  const src=sumberNilai(f),all=f.semua||f.students;let n=0;
+  all.forEach((s,i)=>{if(s.nilai!=null)return;
+    for(const d of src){const x=Array.isArray(d)?(d.length===all.length?d[i]:null):d[s.id];
+      if(adaIsi(x)){s.nilai=x[0];s.manual=!!x[2];s.sel=x[1]&&Object.keys(x[1]).length?{...x[1]}:{};if(!Object.keys(s.sel).length){s.manual=false;auto(f,s)}n++;break}}});
+  if(n)persist(f);return n}
+async function nilaiDariXlsx(file){
+  const zip=await JSZip.loadAsync(await file.arrayBuffer()),rd=async p=>{const z=zip.file(p);return z?await z.async('string'):null};
+  const shs=[...P(await rd('xl/workbook.xml')).getElementsByTagName('sheet')],sh=shs.find(x=>x.getAttribute('name')==='Worksheet')||shs[0];
+  const tg=[...P(await rd('xl/_rels/workbook.xml.rels')).getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===sh.getAttribute('r:id')).getAttribute('Target');
+  const sx=await rd('xl/sharedStrings.xml'),ss=sx?[...P(sx).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  const doc=P(await rd(tg.startsWith('/')?tg.slice(1):'xl/'+tg)),cells=new Map();
+  for(const c of doc.getElementsByTagName('c'))cells.set(c.getAttribute('r'),c);
+  const txt=ref=>{const c=cells.get(ref);if(!c)return'';const t=c.getAttribute('t');
+    if(t==='inlineStr')return[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');
+    const v=c.getElementsByTagName('v')[0];if(!v)return'';return t==='s'?(ss[+v.textContent]??''):v.textContent};
+  const out=[];for(let r=7;;r++){const nama=txt('F'+r);if(!nama)break;const g=txt('G'+r);out.push({nisn:txt('E'+r),nama,nilai:g===''||isNaN(+g)?null:+g})}
+  return out}
+const inpLama=document.createElement('input');inpLama.type='file';inpLama.accept='.xlsx';inpLama.multiple=true;inpLama.hidden=true;document.body.append(inpLama);
+let fLama=null;
+inpLama.onchange=async()=>{const f=fLama,fl=[...inpLama.files];inpLama.value='';if(!f||!fl.length||files[cur]!==f)return;
+  try{let tot=0;
+    for(const fi of fl){const rows=(await nilaiDariXlsx(fi)).filter(r=>r.nilai!=null&&r.nilai>=1&&r.nilai<=100);
+      const isi=[];rows.forEach(r=>{const s=findS({students:f.semua||f.students},r.nisn,r.nama)||(f.semua||f.students).find(x=>String(x.nama).trim().toLowerCase()===String(r.nama).trim().toLowerCase());
+        if(s&&s.nilai==null)isi.push([s,r.nilai])});
+      if(!isi.length){msg(`${fi.name}: tidak ada nilai yang cocok untuk siswa yang masih kosong.`);continue}
+      if(!confirm(`Isi ${isi.length} nilai kosong di ${metaOf(f).mapel} ${metaOf(f).kelas} dari file ${fi.name}?\n\nHanya sel yang kosong diisi, nilai yang sudah ada tidak diubah. Pastikan file ini memang untuk mapel yang sama.`))continue;
+      isi.forEach(([s,v])=>{s.nilai=v;s.manual=false;auto(f,s)});tot+=isi.length}
+    if(tot){persist(f);render();msg(`${tot} nilai diisikan dari Excel lama. Periksa, lalu klik Simpan Nilai.`)}
+  }catch(e){msg('Gagal membaca Excel lama: '+e.message)}};
+document.addEventListener('click',e=>{
+  if(e.target.id==='bCari'){const f=files[cur];if(!f)return;const n=pulihkan(f);render();
+    msg(n?`${n} nilai ditemukan dan diisikan kembali. Periksa, lalu klik Simpan Nilai.`:'Tidak ada nilai tersimpan di browser ini untuk siswa yang kosong. Coba "Isi yang kosong dari Excel lama".')}
+  else if(e.target.id==='bDariLama'){fLama=files[cur];if(fLama)inpLama.click()}});
+const baca=readFile;readFile=async file=>{const raw=await file.arrayBuffer(),f=await baca(file);f.raw=raw;f.outName=load('ernilai-nm:'+f.name)||f.name;betulNama(f);
+  const n=pulihkan(f);if(n)window.__pl=(window.__pl||0)+n;vault(f);return f};
+const tambah=addFiles;addFiles=async l=>{window.__pl=0;await tambah(l);if(window.__pl)msg(`🛟 ${window.__pl} nilai yang sempat kosong dipulihkan otomatis dari penyimpanan browser. Periksa, lalu klik Simpan Nilai.`);await sync()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-del]'))setTimeout(sync)});
 (async()=>{try{
   if(!load('ernilai-idb'))await io('readwrite',s=>s.clear()); /* sesudah "hapus semua data" */
@@ -6415,6 +6463,7 @@ function isiTP(f){
   f.students.forEach(s=>{if(s.nilai!=null&&s.nilai>=1&&s.nilai<=100&&!Object.keys(s.sel).length){s.manual=false;auto(f,s);ubah=true}});
   if(ubah)persist(f);
 }
+const adaNilai=f=>f.students.some(s=>s.nilai!=null);
 const buildSel=async f=>{isiTP(f);return window.build(f)};
 function cekKosong(fs){
   const d=[];
@@ -6425,7 +6474,7 @@ function cekKosong(fs){
     const t=Object.entries(n).map(([r,j])=>(r?`rombel ${r}: `:'')+j+' siswa').join(', ');
     if(t)d.push(`• ${metaOf(f).mapel} ${klsOf(f)} — ${t}`);
   });
-  return !d.length||confirm(`Masih ada nilai/TP yang belum lengkap:\n${d.slice(0,12).join('\n')}${d.length>12?`\n…dan ${d.length-12} mapel lain`:''}\n\nSiswa tersebut tidak akan terisi di e-Rapor. Tetap ekspor?`);
+  return !d.length||confirm(`Masih ada nilai/TP yang belum lengkap:\n${d.slice(0,12).join('\n')}${d.length>12?`\n…dan ${d.length-12} mapel lain`:''}\n\nSiswa yang nilainya kosong TIDAK dimasukkan ke file (nilai mereka di e-Rapor tidak ditimpa). Tetap ekspor?`);
 }
 async function expFile(){
   const f=files[cur];if(!f||!cekKosong([f]))return;
@@ -6435,7 +6484,8 @@ async function expKelas(){
   const f0=files[cur];if(!f0)return;const k=klsOf(f0),fs=fileKelas(k).map(x=>x[0]);
   if(!cekKosong(fs))return;
   try{
-    const z=new JSZip();for(const f of fs)z.file(nmOf(f),await buildSel(f));
+    const ada=fs.filter(adaNilai);if(!ada.length)throw new Error('Belum ada nilai di kelas ini, tidak diekspor');
+    const z=new JSZip();for(const f of ada)z.file(nmOf(f),await buildSel(f));
     dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'Nilai '+aman(kName(k))+'.zip');msg('');
   }catch(e){msg('Ekspor gagal: '+e.message)}
 }
@@ -6443,7 +6493,7 @@ async function expSemua(){
   if(!files.length||!cekKosong(files))return;
   try{
     const z=new JSZip(),ks=[...new Set(files.map(klsOf))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
-    for(const k of ks){const d=z.folder('Nilai '+aman(kName(k)));for(const [f] of fileKelas(k))d.file(nmOf(f),await buildSel(f))}
+    for(const k of ks){const d=z.folder('Nilai '+aman(kName(k)));for(const [f] of fileKelas(k).filter(([g])=>adaNilai(g)))d.file(nmOf(f),await buildSel(f))}
     dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'Nilai Semua Kelas.zip');msg('');
   }catch(e){msg('Ekspor gagal: '+e.message)}
 }
