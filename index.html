@@ -382,6 +382,7 @@ const persist=f=>{const k='ernilai:'+f.name+'|'+f.key,d=load(k),o=d&&!Array.isAr
 /* pemilih Kelas lalu Mata Pelajaran */
 const klsOf=f=>metaOf(f).kelas||'Lainnya';
 const fileKelas=k=>files.map((f,i)=>[f,i]).filter(([f])=>klsOf(f)===k).sort((a,b)=>mIdx(metaOf(a[0]).mapel)-mIdx(metaOf(b[0]).mapel)||metaOf(a[0]).mapel.localeCompare(metaOf(b[0]).mapel,'id'));
+function bukaMapel(i){cur=i;msg('');render();const w=$('#tb').closest('.wrap');if(w)w.scrollTop=0}
 function pilihFile(){
   const ks=[...new Set(files.map(klsOf))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})),k=klsOf(files[cur]),l=fileKelas(k),mp=l.map(([f])=>metaOf(f).mapel);
   $('#tabs').innerHTML=`<label>🏫 Kelas <select id="pilKelas">${ks.map(x=>`<option value="${esc(x)}"${x===k?' selected':''}>${esc(x)} (${fileKelas(x).length} mapel)</option>`).join('')}</select></label>
@@ -389,14 +390,14 @@ function pilihFile(){
   <button data-del="${cur}" title="${esc(files[cur].name)}">✕ Tutup mapel ini</button>`;
 }
 $('#tabs').addEventListener('change',e=>{const t=e.target;
-  if(t.id==='pilKelas')cur=fileKelas(t.value)[0][1];else if(t.id==='pilMapel')cur=+t.value;else return;
-  msg('');render()});
+  if(t.id==='pilKelas'){const m=metaOf(files[cur]).mapel,l=fileKelas(t.value);bukaMapel((l.find(([f])=>metaOf(f).mapel===m)||l[0])[1])}
+  else if(t.id==='pilMapel')bukaMapel(+t.value)});
 function render(){
   $('#app').hidden=!files.length;
   if(!files.length)return;
   pilihFile();
   const f=files[cur],n=f.tps.length;
-  $('#ttl').textContent='FORMAT IMPORT NILAI RAPOR '+(f.title||f.name);
+  $('#ttl').textContent=`📘 Nilai yang tampil: ${metaOf(f).mapel} — ${metaOf(f).kelas||f.name}`;
   $('#tpl').innerHTML='<div>Daftar TP di urutan penguasaan (paling dikuasai di atas).</div>'+(n<2?'<div class="w">Peringatan: hanya ada 1 TP, nilai di bawah 100 tidak bisa memenuhi syarat T dan R sekaligus.</div>':'')+
     f.ord.map((ti,rank)=>{const t=f.tps[ti];return `<div><span class="rk">${rank+1}. <button data-up="${rank}" title="Naikkan">▲</button><button data-dn="${rank}" title="Turunkan">▼</button></span><b>${esc(t.kode)}</b><span>${esc(t.text)}</span></div>`}).join('');
   const cd=f.tps.map(t=>`<th title="${esc(t.text)}">${esc(t.kode)}</th>`).join('');
@@ -728,7 +729,35 @@ function fillNm(f){
   $('#nmOut').value=f.outName;
 }
 const setNm=v=>{const f=files[cur];f.outName=v;$('#nmOut').value=v;save('ernilai-nm:'+f.name,v)};
-const rebuildNm=()=>{const k=$('#nmKelas').value,m=$('#nmMapel').value;if(k.trim()&&m)setNm(mkName(k,m));else if(!m)msg('Pilih mata pelajaran, atau ketik nama file langsung di kolom bawah.')};
+/* mapel menurut ISI file (judul template e-Rapor), bukan nama file */
+const lkM=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,'');
+const samaMapel=(a,b)=>{a=lkM(a);b=lkM(b);return a===b||(Math.min(a.length,b.length)>=15&&(a.startsWith(b)||b.startsWith(a)))};
+const mapelBaku=t=>t?MAPEL.find(m=>samaMapel(m,t)):undefined;
+const mapelIsi=f=>mapelBaku((String(f.title||'').split(' · ')[0].match(/RAPOR\s+(.+?)\s*,\s*KELAS/i)||[])[1]);
+const namaDibetulkan=[];
+/* nama ekspor yang terlanjur memakai mapel lain dikembalikan sesuai isi file */
+function betulNama(f){
+  const isi=mapelIsi(f),re=/^f_nilai_\s*(.+?)\s*_(.+?)(\.xlsx)?$/i,m=(f.outName||'').match(re);
+  if(!isi||!m)return;
+  const skr=mapelBaku(m[2].replace(/_/g,' '));if(!skr||skr===isi)return;
+  const asli=f.name.match(re);
+  f.outName=asli&&mapelBaku(asli[2].replace(/_/g,' '))===isi?f.name:mkName(m[1],isi);
+  save('ernilai-nm:'+f.name,f.outName);
+  namaDibetulkan.push(`${isi} ${m[1].trim()} (sebelumnya bernama ${skr})`);
+  setTimeout(()=>{if(namaDibetulkan.length)alert('Nama file ekspor berikut tidak sesuai isinya, sudah dikembalikan:\n\n• '+namaDibetulkan.splice(0).join('\n• ')+'\n\nMohon periksa kembali nilai pada mapel tersebut sebelum diekspor.')},300);
+}
+const rebuildNm=()=>{
+  const f=files[cur],k=$('#nmKelas').value.trim(),m=$('#nmMapel').value;
+  if(!k||!m){if(!m)msg('Pilih mata pelajaran, atau ketik nama file langsung di kolom bawah.');return}
+  const isi=mapelIsi(f);
+  if(isi&&!samaMapel(isi,m)){
+    /* memilih mapel lain = ingin membuka nilai mapel itu, bukan mengganti nama file ini */
+    const i=files.findIndex(x=>x!==f&&nk(metaOf(x).kelas)===nk(k)&&samaMapel(metaOf(x).mapel,m));
+    if(i>=0){bukaMapel(i);return}
+    fillNm(f);alert(`Belum ada file nilai ${m} untuk ${k}.\nUnggah dulu file template mapel tersebut.\n\nNilai ${isi} tidak diubah.`);return;
+  }
+  setNm(mkName(k,m));pilihFile();
+};
 $('#nmBuat').onclick=()=>{msg('');rebuildNm()};
 $('#nmMapel').onchange=rebuildNm;
 $('#nmKelas').oninput=()=>{if($('#nmMapel').value)rebuildNm()};
@@ -5686,7 +5715,7 @@ let siap=false;
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('ernilai-file',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const io=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=()=>no(t.error)})};
 const sync=async()=>{if(!siap)return;try{await io('readwrite',s=>s.put(files.filter(f=>f.raw).map(f=>({name:f.name,raw:f.raw})),'all'));localStorage.setItem('ernilai-idb','1')}catch(e){msg('File tidak bisa disimpan otomatis di browser ini.')}};
-const baca=readFile;readFile=async file=>{const raw=await file.arrayBuffer(),f=await baca(file);f.raw=raw;f.outName=load('ernilai-nm:'+f.name)||f.name;return f};
+const baca=readFile;readFile=async file=>{const raw=await file.arrayBuffer(),f=await baca(file);f.raw=raw;f.outName=load('ernilai-nm:'+f.name)||f.name;betulNama(f);return f};
 const tambah=addFiles;addFiles=async l=>{await tambah(l);await sync()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-del]'))setTimeout(sync)});
 (async()=>{try{
