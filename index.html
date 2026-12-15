@@ -1786,6 +1786,14 @@ const FT_CANON=t=>{const n=nrm(t),c=n.replace(/\s/g,'');if(!c)return'';const h=r
   if(h(/jasmani|olahraga|penjas/)||e(/^(pjok|pjkr|penjas|penjasorkes|pjo)$/))return'pjok';
   return''};
 const mpLbl=f=>{const m=metaOf(f).mapel;return FT_CANON(m)==='sunda'&&!/sunda/i.test(m)?m+' (B. Sunda)':m};
+const colFis=(c,cl)=>{if(c.fi<0||!cl[c.fi])return[];if(FT_CANON(metaOf(cl[c.fi]).mapel)!=='agama')return[c.fi];
+  return cl.map((f,i)=>FT_CANON(metaOf(f).mapel)==='agama'?i:-1).filter(i=>i>=0)};
+/* deteksi kelas dari nama di kertas: berapa nama yang cocok dengan daftar siswa tiap kelas */
+function fotoDetectKelas(rows){
+  const names=rows.filter(r=>r.nama).map(r=>r.nama);if(names.length<3)return null;
+  return kelasList().map(k=>{const R=roster(k).list;let h=0;
+    names.forEach(n=>{let b=0;R.forEach(x=>{const v=sim(n,x[1]);if(v>b)b=v});if(b>=.7)h++});
+    return{k,h,n:names.length,p:h/names.length}}).sort((a,b)=>b.h-a.h)}
 const FT_KEYS=p=>{const z={};return(p.kolom||[]).map(j=>{let k=FT_CANON(j)||nrm(j)||'nilai';z[k]=(z[k]||0)+1;return z[k]>1?k+'#'+z[k]:k})};
 const fotoSum=(r,cols)=>{if(r.j==null||!cols.length)return null;let t=0;for(let ci=0;ci<cols.length;ci++){const v=+r.v[ci];if(r.v[ci]===''||r.v[ci]==null||isNaN(v))return null;t+=v}return t};
 function fotoMerge(cols,rows,p1,p2,p3){
@@ -1920,6 +1928,10 @@ async function fotoRun(){const m=$('#aiMsg');
   if(foto.truncW)warns.push('balasan AI sempat terpotong (tabel terlalu lebar/panjang), baris atau kolom terakhir bisa kurang; pecah foto jadi 2 bagian kiri/kanan');if(foto.lenBad)warns.push('jumlah angka tidak sama dengan jumlah kolom pada '+foto.lenBad+' baris bacaan, periksa sel merah dan kolom Jumlah');
   if(!rows.length)throw new Error('Tidak ada baris nilai yang terbaca. Coba foto lebih dekat, terang, dan tegak (putar fotonya).');
   rows.sort((a,b)=>(a.no??1e9)-(b.no??1e9));const aln=fotoAlign(cols,rows);fotoFixCols(cols,rows);fotoFix(cols,rows);if(aln.length)warns.push('nilai kolom dipindah otomatis berdasarkan jumlah di kertas: '+aln.join(', '));
+  {const sc=fotoDetectKelas(rows);
+    if(sc&&sc.length){const cu=sc.find(x=>nk(x.k)===nk(foto.k))||{h:0,p:0,n:sc[0].n},best=sc[0];
+      if(best.p>=.4&&best.h>cu.h&&best.p-cu.p>=.2){warns.push(`kelas otomatis dialihkan dari ${foto.k||'(belum dipilih)'} ke ${best.k} karena ${best.h} dari ${best.n} nama di kertas cocok dengan kelas ini`);foto.k=best.k}
+      else if(best.p<.4)warns.push(`hanya ${cu.h} dari ${cu.n} nama di kertas yang cocok dengan kelas ${foto.k}, dan tidak ada kelas lain yang cocok. Kertas ini mungkin bukan untuk kelas itu, atau siswa ini belum ada di file Input Nilai. JANGAN simpan sebelum diperiksa`)}}
   const cl=fotoCls();fotoMapAll(cols,cl);
   if(cols.some(c=>c.fi<0)){try{m.textContent='AI mencocokkan judul kolom ke mapel...';await fotoAIMapCols(cols,cl)}catch(x){}}
   foto.res={cols,rows};foto.pend=[];fotoMatch();
@@ -1927,27 +1939,31 @@ async function fotoRun(){const m=$('#aiMsg');
   show('ai');
   $('#aiMsg').textContent='✔ Selesai dibaca. Periksa tabel sebelum disimpan.'+(warns.length?' ⚠ '+warns.join('; ')+'.':'')}
 function fotoConf(){const cl=fotoCls();let c=0;
-  foto.res.cols.forEach((col,ci)=>{const f=cl[col.fi];if(!f)return;
+  foto.res.cols.forEach((col,ci)=>{colFis(col,cl).forEach(fi=>{const f=cl[fi];
     foto.res.rows.forEach(r=>{if(r._x||!r.m)return;const t=String(r.v[ci]??'').trim().replace(',','.');if(t==='')return;
-      const v=Math.round(+t),s=f.students.find(z=>z0(z.nisn)===z0(r.m));if(s&&!isNaN(v)&&s.nilai!=null&&s.nilai!==v)c++})});return c}
+      const v=Math.round(+t),s=f.students.find(z=>z0(z.nisn)===z0(r.m));if(s&&!isNaN(v)&&s.nilai!=null&&s.nilai!==v)c++})})});return c}
 function fotoApply(){const cl=fotoCls();let n=0,sk=0,bad=0;const uc=[];
-  foto.res.cols.forEach((c,ci)=>{const f=cl[c.fi];if(!f){if(foto.res.rows.some(r=>!r._x&&String(r.v[ci]??'').trim()!==''))uc.push(c.judul);return}const used=new Set();
-    foto.res.rows.forEach(r=>{if(r._x||!r.m)return;const t=String(r.v[ci]??'').trim().replace(',','.');if(t==='')return;
-      const v=Math.round(+t),s=f.students.find(z=>z0(z.nisn)===z0(r.m));
-      if(!s||isNaN(v)||v<1||v>100||used.has(r.m)){bad++;return}
-      used.add(r.m);
-      if(s.nilai!=null&&!foto.over){sk++;return}
-      s.nilai=v;s.manual=false;auto(f,s);n++});
-    persist(f)});
+  foto.res.cols.forEach((c,ci)=>{const fis=colFis(c,cl);
+    if(!fis.length){if(foto.res.rows.some(r=>!r._x&&String(r.v[ci]??'').trim()!==''))uc.push(c.judul);return}
+    const multi=fis.length>1;
+    fis.forEach((fi,q)=>{const f=cl[fi],used=new Set();
+      foto.res.rows.forEach(r=>{if(r._x||!r.m)return;const t=String(r.v[ci]??'').trim().replace(',','.');if(t==='')return;
+        const v=Math.round(+t),s=f.students.find(z=>z0(z.nisn)===z0(r.m));
+        if(!s){if(!multi||!fis.some(g=>cl[g].students.some(z=>z0(z.nisn)===z0(r.m))))if(q===0)bad++;return}
+        if(isNaN(v)||v<1||v>100||used.has(r.m)){if(q===0)bad++;return}
+        used.add(r.m);
+        if(s.nilai!=null&&!foto.over){sk++;return}
+        s.nilai=v;s.manual=false;auto(f,s);n++});
+      persist(f)})});
   return{n,sk,bad,uc,un:foto.res.rows.filter(r=>!r._x&&!r.m).length}}
 function fotoCover(r,cl,R){
   const inc=r.rows.filter(x=>!x._x&&x.m),has=(x,ci)=>String(x.v[ci]??'').trim()!=='';
   const un=r.cols.map((c,ci)=>({c,ci})).filter(o=>o.c.fi<0&&r.rows.some(x=>!x._x&&has(x,o.ci)));
-  const tr=cl.map((f,fi)=>{const cs=r.cols.map((c,ci)=>c.fi===fi?ci:-1).filter(x=>x>=0);
+  const tr=cl.map((f,fi)=>{const cs=r.cols.map((c,ci)=>colFis(c,cl).includes(fi)?ci:-1).filter(x=>x>=0);
     if(!cs.length)return `<tr style="background:#fef2f2"><td>${esc(mpLbl(f))}</td><td colspan="4">⚠ Tidak ada kolom kertas yang dipasangkan ke mapel ini (nilai mapel ini tidak akan terisi)</td></tr>`;
-    const miss=R.filter(s=>!inc.some(x=>x.m===s[0]&&cs.some(ci=>has(x,ci))));
+    const fn=R.filter(s=>f.students.some(z=>z0(z.nisn)===z0(s[0]))),miss=fn.filter(s=>!inc.some(x=>x.m===s[0]&&cs.some(ci=>has(x,ci))));
     const jc=(()=>{const c0=r.cols[cs[0]];if(c0.jk==null)return(c0.note?`<small>${esc(c0.note)}</small>`:'<span style="color:#64748b">–</span>');let t=0,q=0;r.rows.forEach(x=>{if(x._x)return;const v=+x.v[cs[0]];if(String(x.v[cs[0]]??'').trim()!==''&&!isNaN(v)){t+=v;q++}});return (t===c0.jk?'✔ cocok ('+t+')':`<span style="color:#dc2626">⚠ hitung ${t} ≠ kertas ${c0.jk} (selisih ${t-c0.jk>0?'+':''}${t-c0.jk})</span>`)+(c0.fixed?'<br><small>✔ sebagian angka dikoreksi otomatis agar jumlah cocok</small>':'')+(c0.note?`<br><small>${esc(c0.note)}</small>`:'')})();
-    return `<tr${miss.length?' style="background:#fffbeb"':''}><td>${esc(mpLbl(f))}</td><td>${cs.map(ci=>esc(r.cols[ci].judul)).join(', ')}${cs.length>1?' ⚠ lebih dari satu kolom':''}</td><td class="c">${R.length-miss.length}/${R.length}</td><td>${miss.length?miss.slice(0,8).map(x=>esc(nm({nama:x[1]}))).join(', ')+(miss.length>8?` +${miss.length-8} lagi`:''):'✔ lengkap'}</td><td class="c" style="font-size:12px">${jc}</td></tr>`}).join('');
+    return `<tr${miss.length?' style="background:#fffbeb"':''}><td>${esc(mpLbl(f))}</td><td>${cs.map(ci=>esc(r.cols[ci].judul)).join(', ')}${cs.length>1?' ⚠ lebih dari satu kolom':''}</td><td class="c">${fn.length-miss.length}/${fn.length}</td><td>${miss.length?miss.slice(0,8).map(x=>esc(nm({nama:x[1]}))).join(', ')+(miss.length>8?` +${miss.length-8} lagi`:''):'✔ lengkap'}</td><td class="c" style="font-size:12px">${jc}</td></tr>`}).join('');
   const sn=r.cols.map((c,ci)=>({c,ci,k:FT_CANON(c.judul)})).filter(o=>['musik','tari','rupa','teater'].includes(o.k)),
     snT=sn.length?`<p class="w">🎨 Kolom Seni terbaca berurutan dari kiri: ${sn.map((o,i)=>`${i+1}) <b>${esc(o.c.judul)}</b> → ${esc(o.c.fi>=0?mpLbl(cl[o.c.fi]):'belum dipilih')}`).join(' &nbsp; ')}. Judul kolom Seni di kertas sering dicoret, <b>cocokkan dengan foto</b>; bila tertukar, ubah pilihan mapel pada judul kolom di tabel bawah.</p>`:'';
   const SS=fotoColSums(r.cols,r.rows),nb=r.cols.filter((c,ci)=>c.jk!=null&&SS[ci].t!==c.jk).length,
@@ -1962,8 +1978,10 @@ function fotoHTML(){
   const seen=new Set(r.rows.filter(x=>!x._x&&x.m).map(x=>x.m)),miss=R.filter(x=>!seen.has(x[0])),
     bj=r.rows.filter(x=>{const q=fotoSum(x,r.cols);return q!=null&&q!==x.j}).length,
     ragu=r.rows.reduce((a,x)=>a+r.cols.reduce((b,_,ci)=>b+(x.g[ci]?1:0),0),0);
+  const mt=r.rows.filter(x=>!x._x&&x.m).length,tot=r.rows.filter(x=>!x._x).length,kuning=r.rows.filter(x=>!x._x&&x.m&&(x.amb||x.sc<.8)).length;
   h+=`<div class="card">${foto.imgs.map(u=>`<img src="${u}" alt="Foto nilai" style="max-width:100%;max-height:360px;object-fit:contain;cursor:zoom-in;border:1px solid #cbd5e1;border-radius:8px;margin:2px" onclick="this.style.maxHeight=this.style.maxHeight==='none'?'360px':'none'">`).join('')}<br><small>Klik foto untuk memperbesar/memperkecil, lalu bandingkan dengan tabel di bawah.</small></div>`+
-   `<div class="bar"><span class="chip g">${r.rows.length} baris terbaca</span><span class="chip ${bj?'r':'b'}">${bj} baris jumlah tidak cocok</span><span class="chip ${ragu?'r':'b'}">${ragu} angka perlu dicek (merah)</span><span class="chip ${miss.length?'o':'b'}">${miss.length} siswa kelas belum ada di kertas</span><label><input type="checkbox" data-ft="over"${foto.over?' checked':''}> Timpa nilai yang sudah terisi</label><button id="ftSave" class="bb">💾 Masukkan ke Input Nilai</button></div>`+
+   `<div class="bar"><span class="chip g">${r.rows.length} baris terbaca</span><span class="chip ${mt===tot?'b':'o'}">${mt}/${tot} nama cocok dengan siswa</span><span class="chip ${bj?'r':'b'}">${bj} baris jumlah tidak cocok</span><span class="chip ${ragu?'r':'b'}">${ragu} angka perlu dicek (merah)</span><span class="chip ${miss.length?'o':'b'}">${miss.length} siswa kelas belum ada di kertas</span><label><input type="checkbox" data-ft="over"${foto.over?' checked':''}> Timpa nilai yang sudah terisi</label><button id="ftSave" class="bb">💾 Masukkan ke Input Nilai</button></div>`+
+   (tot&&mt/tot<.5?`<p class="w" style="background:#fee2e2;border:1px solid #dc2626;color:#991b1b;padding:8px 12px;border-radius:8px">⛔ Hanya ${mt} dari ${tot} nama di kertas yang cocok dengan siswa <b>${esc(foto.k)}</b>. Kemungkinan kelas yang dipilih salah, atau siswa belum ada di file Input Nilai. Penyimpanan diblokir sampai pencocokan nama diperbaiki.</p>`:'')+
    fotoCover(r,cl,R)+`<div class="wrap"><table class="ftt" data-stk="3"><thead><tr><th>✓</th><th>Nama di kertas</th><th>Cocok dengan siswa</th>${r.cols.map((c,ci)=>`<th>${esc(c.judul)}${c.fi<0?' <span style="color:#dc2626">⚠ belum dipilih</span>':c.how==='?'?' <span style="color:#d97706">⚠ cek</span>':''}<br><select data-ft="col" data-c="${ci}"><option value="-1">— pilih mapel —</option>${cl.map((f,i)=>`<option value="${i}"${i===c.fi?' selected':''}>${esc(mpLbl(f))}</option>`).join('')}</select></th>`).join('')}<th>Cek jumlah</th></tr></thead><tbody>`+
    r.rows.map((x,i)=>`<tr><td class="c"><input type="checkbox" data-ft="inc" data-i="${i}"${x._x?'':' checked'}></td><td>${esc(x.nama)}</td><td><select data-ft="mt" data-i="${i}" style="${x.m&&!x.amb&&x.sc>=.8?'':'background:#fef3c7'}"><option value="">— belum dipasangkan, pilih siswa —</option>${R.map(([n,a])=>`<option value="${esc(n)}"${n===x.m?' selected':''}>${esc(nm({nama:a}))}</option>`).join('')}</select></td>${r.cols.map((c,ci)=>{const f=cl[c.fi],s=f&&x.m?f.students.find(z=>z0(z.nisn)===z0(x.m)):null;
      return `<td class="c"><input data-ft="cell" data-i="${i}" data-c="${ci}" value="${esc(x.v[ci]??'')}" inputmode="decimal" style="width:62px;text-align:center;${x.g[ci]?'background:#fecaca;border:1px solid #dc2626':x.f?.[ci]?'background:#bbf7d0;border:1px solid #16a34a':''}">${x.f?.[ci]?`<br><small>✔ dikoreksi dari ${esc(x.o[ci])} lewat cek jumlah</small>`:''}${x.a[ci]?`<br><small title="Bacaan kedua berbeda">↔ ${esc(x.a[ci])}</small>`:''}${s&&s.nilai!=null?`<br><small>kini ${s.nilai}</small>`:''}</td>`}).join('')}<td class="c" style="font-size:12px">${(()=>{const q=fotoSum(x,r.cols);return q==null?'':q===x.j?'✔ cocok':'⚠ hitung '+q+' ≠ kertas '+x.j+' (selisih '+(q-x.j>0?'+':'')+(q-x.j)+')'})()}</td></tr>`).join('')+`</tbody></table></div>`+
@@ -1984,7 +2002,11 @@ X.addEventListener('click',async e=>{const t=e.target,d=t.dataset.ft,m=()=>$('#a
   if(d==='del'){foto.pend.splice(+t.dataset.i,1);show('ai');return}
   if(t.id==='ftRun'){try{await fotoRun()}catch(x){if(m())m().textContent='✖ '+x.message}return}
   if(t.id==='ftRe'){try{await fotoReread()}catch(x){if(m())m().textContent='✖ '+x.message}return}
-  if(t.id==='ftSave'&&foto.res){if(!foto.over){const k=fotoConf();if(k&&confirm(k+' nilai lama di Input Nilai berbeda dengan hasil foto. Ganti dengan hasil foto?\n\nOK = ganti dengan hasil foto\nBatal = biarkan nilai lama'))foto.over=true}
+  if(t.id==='ftSave'&&foto.res){
+    {const rr=foto.res.rows.filter(x=>!x._x),mt=rr.filter(x=>x.m).length,ky=rr.filter(x=>x.m&&(x.amb||x.sc<.8)).length;
+     if(rr.length&&mt/rr.length<.5){alert(`Hanya ${mt} dari ${rr.length} nama di kertas yang cocok dengan siswa ${foto.k}. Periksa pilihan Kelas dan kolom "Cocok dengan siswa" dulu, atau hilangkan centang baris yang bukan milik kelas ini.`);return}
+     if(ky&&!confirm(`${ky} baris masih berlatar kuning (pencocokan nama belum pasti). Pastikan nama di kertas dan siswa yang dipilih benar.\n\nOK = tetap masukkan\nBatal = periksa dulu`))return}
+    if(!foto.over){const k=fotoConf();if(k&&confirm(k+' nilai lama di Input Nilai berbeda dengan hasil foto. Ganti dengan hasil foto?\n\nOK = ganti dengan hasil foto\nBatal = biarkan nilai lama'))foto.over=true}
     const a=fotoApply();foto.res=null;foto.imgs=[];show('ai');
     m().textContent=`✔ ${a.n} nilai dimasukkan ke Input Nilai.`+(a.sk?` ${a.sk} nilai lama dibiarkan (berbeda dari foto). Ulangi dan klik OK saat ditanya bila ingin diganti.`:'')+(a.un?` ${a.un} baris kertas belum dipasangkan ke siswa, dilewati.`:'')+(a.uc.length?` ⚠ Kolom tanpa mapel TIDAK disimpan: ${a.uc.join(', ')}.`:'')+(a.bad?` ${a.bad} sel dilewati (kosong/di luar 1-100/siswa ganda atau tidak ditemukan).`:'')}});
 {const bF=$('#bFoto');if(bF)bF.onclick=()=>{const f=files[cur];if(f){foto.k=metaOf(f).kelas||foto.k;foto.pf=fotoCls().indexOf(f)}foto.res=null;foto.imgs=[];ai.t='foto';show('ai')}}
