@@ -5863,18 +5863,23 @@ const kosongRaw=async f=>{if(!f.raw)return;
     for(const c of row.children)if(cols.includes(c.getAttribute('r').replace(/\d+$/,''))){for(const ch of [...c.children])if(ch.localName!=='f')c.removeChild(ch);c.removeAttribute('t')}});
   zip.file(f.path,'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,''));
   f.raw=await zip.generateAsync({type:'arraybuffer'})};
+/* hapus semua catatan nilai (juga milik file yang sudah ditutup/diganti nama) yang namanya atau TP-nya sama */
+function bersihCatatan(fs,semua){const ks=[];
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=k&&k.match(/^(ernilai|ernilai-simpan|ernilai-lama|ernilai-aman):(.+)\|([^|]*)$/);if(!m)continue;
+    if(semua||fs.some(f=>m[2]===f.name||(m[3]&&m[3]===f.key)))ks.push(k)}
+  ks.forEach(k=>localStorage.removeItem(k));return ks.length}
 async function resetNilai(lingkup,cadangan){
   const f0=files[cur],fs=lingkup==='mapel'?[f0]:lingkup==='kelas'?fileKelas(klsOf(f0)).map(x=>x[0]):files.slice();
   if(cadangan){const o={};Object.keys(localStorage).filter(k=>k.startsWith('ernilai')&&k!=='ernilai-ai').forEach(k=>o[k]=localStorage.getItem(k));dl(new Blob([JSON.stringify(o)],{type:'application/json'}),'cadangan-sebelum-reset.json')}
-  const desk=load('ernilai-desk')||{};let n=0;
+  const desk=lingkup==='semua'?{}:(load('ernilai-desk')||{});let n=0;
+  const hapus=bersihCatatan(fs,lingkup==='semua');
   for(const f of fs){
-    ['ernilai:','ernilai-simpan:','ernilai-aman:','ernilai-lama:'].forEach(p=>localStorage.removeItem(p+f.name+'|'+f.key));
     delete desk[f.name];
     (f.semua||f.students).forEach(x=>{if(x.nilai!=null)n++;x.nilai=null;x.sel={};x.manual=false;x.asli=null;x.selAsli={}});
     await kosongRaw(f);persist(f);initSimpan(f);
   }
   save('ernilai-desk',desk);await sync();render();
-  msg(`🧹 Reset selesai: ${n} nilai dari ${fs.length} file dikosongkan.`+(cadangan?' Cadangan sudah diunduh.':''))}
+  msg(`🧹 Reset selesai: ${n} nilai dari ${fs.length} file dikosongkan, ${hapus} catatan tersimpan dibersihkan.`+(cadangan?' Cadangan sudah diunduh.':''))}
 document.addEventListener('click',e=>{const id=e.target.id;
   if(id==='bReset'){const f=files[cur];if(!f)return;$('#rsM').textContent=metaOf(f).mapel+' '+metaOf(f).kelas;$('#rsK').textContent=klsOf(f);$('#rsS').textContent=files.length;$('#dReset').showModal()}
   else if(id==='rsNo')$('#dReset').close();
