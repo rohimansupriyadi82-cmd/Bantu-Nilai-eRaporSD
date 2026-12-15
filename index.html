@@ -202,6 +202,15 @@ td[data-rb$="A"]:nth-child(2)::after{background:#dbeafe;color:#1e3a8a}
 td[data-rb$="B"]:nth-child(2)::after{background:#fde7b0;color:#7c4a03}
 }
 </style>
+<style>
+#simpanBar{position:sticky;bottom:8px;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:2px solid #bbdefb;border-radius:14px;padding:10px 14px;margin:0 0 10px;box-shadow:0 6px 18px rgba(10,63,143,.18);font-weight:600}
+#simpanBar.ada{border-color:#f59e0b;background:#fffbeb}
+#simpanInfo{flex:1 1 280px}
+#simpanBar button:disabled{opacity:.45;cursor:default}
+#bSimpan{font-size:15px;padding:10px 22px}
+#tb tr.ubah td:first-child{box-shadow:inset 4px 0 0 #f59e0b}
+#tb tr.ubah input.nil{background:#fef3c7;border-color:#f59e0b}
+</style>
 </head>
 <body>
 <div id="top"><div id="usr"><span class="av">👨‍💼</span><span style="display:inline-block;vertical-align:middle"><b>ROHIMAN SUPRIYADI</b><br><small>Operator Sekolah</small></span><div id="clk"></div></div></div>
@@ -231,6 +240,7 @@ td[data-rb$="B"]:nth-child(2)::after{background:#fde7b0;color:#7c4a03}
     <div class="card"><h2 id="ttl"></h2><div class="tpl" id="tpl"></div></div>
     <div class="bar" id="sum"></div>
     <div class="wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+    <div id="simpanBar" class="noprint" role="status"><span id="simpanInfo"></span><span class="sp"></span><button id="bBatal" type="button">↩ Batalkan perubahan</button><button id="bSimpan" type="button" class="bg" title="Ctrl+S">💾 Simpan Nilai</button></div>
   </div>
 </section>
 <section id="pgX" hidden></section>
@@ -346,7 +356,7 @@ async function readFile(file){
   if(cocok||(mode==='T'&&!lama))persist(f);
   else if(lama){if(!load('ernilai-lama:'+f.name+'|'+key))save('ernilai-lama:'+f.name+'|'+key,d);
     setTimeout(()=>alert('Jumlah siswa di '+f.name+' berbeda dengan data tersimpan versi lama, jadi nilai lama tidak dipasang otomatis agar tidak tertukar. Data lama tetap disimpan. Mohon periksa nilai.'))}
-  skGet(f);
+  skGet(f);initSimpan(f);
   return f;
 }
 
@@ -366,7 +376,7 @@ function stat(f,s){
   if(s.nilai===100)return T>=1&&R===0?{k:'v',t:'Valid'}:{k:'t',t:'Tidak valid',why:'Nilai 100: minimal 1 T, tanpa R'};
   return T>=1&&(R>=1||mode==='T')?{k:'v',t:'Valid'}:{k:'t',t:'Tidak valid',why:'Nilai di bawah 100: minimal 1 T dan 1 R'};
 }
-const persist=f=>{const k='ernilai:'+f.name+'|'+f.key,d=load(k),o=d&&!Array.isArray(d)?d:{};f.students.forEach(s=>o[s.id]=[s.nilai,s.sel,s.manual]);save(k,o)};
+const persist=f=>{const k='ernilai:'+f.name+'|'+f.key,d=load(k),o=d&&!Array.isArray(d)?d:{};f.students.forEach(s=>o[s.id]=[s.nilai,s.sel,s.manual]);save(k,o);if(files.includes(f))barSimpan()};
 
 /* ---------- tampilan ---------- */
 /* pemilih Kelas lalu Mata Pelajaran */
@@ -404,6 +414,7 @@ function paint(i){
 }
 function summary(){
   const f=files[cur],c=cnt(f);
+  barSimpan();
   $('#sum').innerHTML=`<span class="chip g">👥 ${f.students.length} Siswa</span><span class="chip b">✔ ${c.v} valid</span><span class="chip o">${c.k} belum diisi</span><span class="chip r">${c.t} tidak valid</span>`;
 }
 function setNilai(i,raw){
@@ -455,6 +466,71 @@ $('#tabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-tab]');if(b){cur=+b.dataset.tab;render()}
 });
 $('#bAuto').onclick=()=>{const f=files[cur];f.students.forEach(s=>auto(f,s));render();persist(f);msg('Aturan TP diterapkan. Siswa yang diubah manual tidak ditimpa.')};
+
+/* ---------- simpan & batalkan perubahan nilai ---------- */
+const kSimpan=f=>'ernilai-simpan:'+f.name+'|'+f.key;
+const potret=s=>[s.nilai,{...s.sel},!!s.manual];
+const samaTP=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function initSimpan(f){
+  const d=load(kSimpan(f))||{};
+  f.students.forEach(s=>{if(!d[s.id])d[s.id]=potret(s)});
+  f.saved=d;save(kSimpan(f),d);
+}
+const berubah=(f,s)=>{const b=f.saved?.[s.id];return!!b&&(b[0]!==s.nilai||!samaTP(b[1],s.sel))};
+function barSimpan(){
+  const fs=files.map(f=>[f,f.students.filter(s=>berubah(f,s)).length]).filter(x=>x[1]),n=fs.reduce((a,x)=>a+x[1],0);
+  $('#simpanBar').classList.toggle('ada',!!n);
+  $('#simpanInfo').textContent=n?`✏️ ${n} perubahan belum disimpan: ${fs.map(([f,c])=>`${metaOf(f).mapel} ${metaOf(f).kelas} (${c})`).join(', ')}`:'✔ Semua nilai sudah tersimpan';
+  $('#bSimpan').textContent=n?`💾 Simpan Nilai (${n})`:'💾 Simpan Nilai';
+  $('#bSimpan').disabled=$('#bBatal').disabled=!n;
+  const f=files[cur];
+  if(f)[...$('#tb').children].forEach(tr=>{const s=f.students[+tr.dataset.i];if(s)tr.classList.toggle('ubah',berubah(f,s))});
+}
+function simpanNilai(){
+  let n=0,desk=0;const ubah=[];
+  files.forEach(f=>{const l=f.students.filter(s=>berubah(f,s));if(l.length)ubah.push([f,l])});
+  if(!ubah.length){msg('Tidak ada perubahan untuk disimpan.');return}
+  const o=deskO();
+  try{
+    ubah.forEach(([f,l])=>{
+      persist(f);
+      const d={...f.saved};
+      l.forEach(s=>{
+        /* deskripsi AI dibuat dari centang TP: bila TP berubah, kembali ke deskripsi otomatis */
+        if(!samaTP(d[s.id][1],s.sel)&&o[f.name]?.[s.nisn]){delete o[f.name][s.nisn];desk++}
+        d[s.id]=potret(s);n++;
+      });
+      localStorage.setItem(kSimpan(f),JSON.stringify(d));f.saved=d;
+    });
+    if(desk)localStorage.setItem('ernilai-desk',JSON.stringify(o));
+    perbaruiArsip(ubah);
+  }catch(e){msg('Gagal menyimpan: penyimpanan browser penuh atau diblokir.');barSimpan();return}
+  barSimpan();
+  const kosong=ubah.reduce((a,[f,l])=>a+l.filter(s=>stat(f,s).k!=='v').length,0);
+  msg('');
+  $('#simpanInfo').textContent=`✔ ${n} perubahan disimpan pukul ${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}. Raport, Leger, Rekap, dan Deskripsi sudah memakai nilai terbaru.`+(desk?` ${desk} deskripsi AI diganti deskripsi otomatis karena TP berubah.`:'')+(kosong?` Perhatian: ${kosong} di antaranya belum valid atau kosong.`:'');
+}
+/* bila nilai semester berjalan sudah pernah diarsipkan (grafik antar semester), ikut dikoreksi */
+function perbaruiArsip(ubah){
+  const a=load('ernilai-smt');if(!a||typeof legerData!=='function')return;
+  const S=getM().sekolah,p=S.ta+'|'+(String(S.smt)==='2'?'2':'1');if(!a[p])return;
+  ubah.forEach(([f,l])=>{const k=metaOf(f).kelas,isi=a[p][k];if(!isi)return;
+    const d=legerData(k),mp=metaOf(f).mapel,
+      pola=[/agama/i,/pancasila/i,/bahasa indonesia/i,/matematika/i,/alam|ipas/i,/jasmani|pjok/i,/seni rupa/i,/seni tari/i,/seni musik/i,/inggris/i,/daerah|lokal|sunda/i,/guru kelas/i].find(x=>x.test(mp)),
+      j=d.kol.findIndex(x=>pola?pola.test(x[1]):x[1]===mp);if(j<0)return;
+    const nm=d.kol[j][1];
+    l.forEach(s=>{const r=d.rows.find(x=>sid(x)===sid(s)),t=r&&isi[z0(r.nisn)||r.nama];if(!t)return;
+      if(s.nilai!=null)t.v[nm]=s.nilai;else delete t.v[nm]})});
+  localStorage.setItem('ernilai-smt',JSON.stringify(a));
+}
+function batalNilai(){
+  if(!confirm('Kembalikan semua perubahan ke nilai yang terakhir disimpan?'))return;
+  files.forEach(f=>{f.students.forEach(s=>{if(!berubah(f,s))return;const[v,sel,man]=f.saved[s.id];s.nilai=v;s.sel={...sel};s.manual=man});persist(f)});
+  render();msg('Perubahan dibatalkan.');
+}
+$('#bSimpan').onclick=simpanNilai;
+$('#bBatal').onclick=batalNilai;
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&page==='input'&&files.length){e.preventDefault();simpanNilai()}});
 
 /* ---------- unggah ---------- */
 async function addFiles(list){
