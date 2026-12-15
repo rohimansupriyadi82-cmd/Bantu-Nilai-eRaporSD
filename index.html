@@ -3330,17 +3330,31 @@ const KOL=[['PAIDBP','Pendidikan Agama Islam dan Budi Pekerti',/agama/i],['PPDK'
 const lg={k:'',kertas:'A4'};
 const num=v=>v===''||v==null?'':+v;
 const f2=v=>v===''?'':(Math.round(v*100)/100).toLocaleString('id-ID');
+/* ---- pemisahan rombel A/B (membaca pembagian dari modul Rombel di Input Nilai) ---- */
+const rbCfg=()=>load('ernilai-rombel')||{};
+const rbOf=(base,s)=>{const c=rbCfg()[base];return c&&!c.off&&c.map?(c.map[String(s.nisn||s.id||s.nama)]||''):''};
+function rbLetters(base){const m=new Map();roster(base).fs.forEach(f=>f.students.forEach(s=>{const l=rbOf(base,s);if(l)m.set(sid(s),l)}));
+  const n={};m.forEach(l=>n[l]=(n[l]||0)+1);return Object.keys(n).sort().map(l=>[l,n[l]])}
+function rbSplit(k){k=String(k||'');const ks=kelasList();if(ks.includes(k))return null;const m=k.match(/^(.*\S)\s([A-Za-z])$/);
+  if(!m||!ks.includes(m[1]))return null;const L=rbLetters(m[1]);return L.length>1&&L.some(x=>x[0]===m[2])?{base:m[1],l:m[2]}:null}
+const kelasPilih=()=>kelasList().flatMap(k=>{const L=rbLetters(k);return L.length>1?L.map(([l])=>k+' '+l):[k]});
+const kelasDasar=k=>{const r=rbSplit(k);return r?r.base:k};
+function kRb(k,id){const L=rbLetters(k);if(L.length<2)return k;
+  for(const f of roster(k).fs)for(const s of f.students)if((z0(s.nisn)||s.nama)===id){const l=rbOf(k,s);if(l)return k+' '+l}
+  return k+' '+L[0][0]}
+window.kelasDasar=kelasDasar;
 function data(k){
-  const fs=roster(k).fs,M=getM(),D=rptD(),kol=KOL.map(x=>x.slice(0,2)),map=new Map();
+  const rs=rbSplit(k),bk=rs?rs.base:k;
+  const fs=roster(bk).fs,M=getM(),D=rptD(),kol=KOL.map(x=>x.slice(0,2)),map=new Map();
   fs.forEach(f=>{const mp=metaOf(f).mapel;let j=KOL.findIndex(x=>x[2].test(mp));
     if(j<0){j=kol.findIndex(x=>x[1]===mp);if(j<0){let c=mp.split(/\s+/).map(w=>w[0]).join('').toUpperCase();if(kol.some(x=>x[0]===c))c+='2';j=kol.push([c,mp])-1}}
-    f.students.forEach(s=>{const id=sid(s);let r=map.get(id);if(!r)map.set(id,r={nisn:s.nisn,nama:s.nama,v:[]});if(s.nilai!=null)r.v[j]=s.nilai})});
+    (rs?f.students.filter(s=>rbOf(bk,s)===rs.l):f.students).forEach(s=>{const id=sid(s);let r=map.get(id);if(!r)map.set(id,r={nisn:s.nisn,nama:s.nama,v:[]});if(s.nilai!=null)r.v[j]=s.nilai})});
   const rows=[...map.values()].sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
   rows.forEach(r=>{const ms=M.siswa.find(x=>z0(x.nisn)===z0(r.nisn)),d=D[rpKey(D,r.nisn)]||{},v=r.v.filter(x=>x!=null);
     r.nis=ms?.nis||'';r.abs=['s','i','a'].map(a=>num(d[a]));r.n=v.length;r.jml=v.length?v.reduce((a,b)=>a+b,0):'';r.avg=v.length?r.jml/v.length:''});
   const isi=kol.map((_,j)=>rows.some(r=>r.v[j]!=null)),wajib=isi.filter(Boolean).length,lkp=r=>wajib>0&&r.n===wajib;
   rows.forEach(r=>r.rank=lkp(r)?1+rows.filter(o=>lkp(o)&&o.jml>r.jml).length:'');
-  return{k,M,S:M.sekolah,kol,rows,isi,wajib,kurang:rows.filter(r=>!lkp(r)).length,wali:waliOf(M,k),ks:kepsekOf(M)};
+  return{k,M,S:M.sekolah,kol,rows,isi,wajib,kurang:rows.filter(r=>!lkp(r)).length,wali:waliOf(M,k)||waliOf(M,bk),ks:kepsekOf(M)};
 }
 const judul=d=>`LEGER NILAI RAPOR SISWA TAHUN PELAJARAN ${d.S.ta} ${String(d.S.smt)==='2'?'GENAP':'GANJIL'}`;
 
@@ -3535,7 +3549,7 @@ function cetak(d,list){
 
 /* ---------- halaman ---------- */
 function pilih(title){
-  const ks=kelasList();
+  const ks=kelasPilih();
   if(!ks.length)return{html:hd(title)+'<div class="card">Belum ada data nilai. Unggah template di menu <b>Input Nilai</b> dulu (satu file untuk tiap mapel, nama kelas harus terbaca).</div>'};
   if(!ks.includes(lg.k))lg.k=ks[0];
   const d=data(lg.k);
@@ -3550,8 +3564,8 @@ PG.peringkat=()=>{const{d,html}=pilih('Peringkat & Sertifikat');if(!d)return htm
   return html+`<label>Desain sertifikat <select id="lgM">${[['1','Model 1 – Klasik Biru Emas'],['2','Model 2 – Anggun Marun Emas'],['3','Model 3 – Ceria Pesta Juara']].map(([v,n])=>`<option value="${v}" ${String(load('ernilai-model')||'1')===v?'selected':''}>${n}</option>`).join('')}</select></label><label>Kertas sertifikat <select id="lgP">${['A4','F4'].map(p=>`<option ${p===lg.kertas?'selected':''}>${p}</option>`).join('')}</select></label><button id="lg3" class="bb">🖨 Sertifikat peringkat 1–3</button><button class="bg" data-podium="${esc(d.k)}">🎉 Layar Pengumuman Juara</button></div>`+warn(d)+tahan+`<div class="bar" style="align-items:stretch">${kartu(ttKey(d.k),'Tanda tangan Wali Kelas '+d.k)}${kartu(ksKey,'Tanda tangan Kepala Sekolah')}${kartu(stKey,'Stempel sekolah')}<div class="card" style="flex:1;min-width:200px"><b>Warna tanda tangan</b><br><select id="lgW" aria-label="Warna tanda tangan">${Object.keys(WARNA).map(n=>`<option ${n===warna()?'selected':''}>${n}</option>`).join('')}</select><br><small>Berlaku untuk Kepala Sekolah dan Wali Kelas.</small></div><div class="card" style="flex:1;min-width:200px"><b>Ketebalan tanda tangan</b><br><select id="lgT" aria-label="Ketebalan tanda tangan">${Object.keys(TEBAL).map(n=>`<option ${n===tebal()?'selected':''}>${n}</option>`).join('')}</select><br><small>Pilih Asli jika garis terlihat menempel.</small></div>${kartuUkuran()}</div>`+'<div id="lgV"></div>'+
   tbl(['Peringkat','Nama','NISN','Jumlah','Rata-rata','Sertifikat'],list.map(x=>`<tr><td class="c">${['🥇','🥈','🥉'][x.rank-1]||''} ${x.rank}</td><td>${esc(x.nama)}</td><td class="c">${esc(x.nisn)}</td><td class="c">${x.jml}</td><td class="c">${f2(x.avg)}</td><td class="c"><button data-sert="${d.rows.indexOf(x)}">🏆 Lihat</button></td></tr>`).join(''))};
 const baris=(k,id)=>data(k).rows.findIndex(r=>(z0(r.nisn)||r.nama)===id);
-window.bukaLeger=(k,id)=>{lg.k=k;show('leger');const tr=$('#pgX').querySelectorAll('tbody tr')[baris(k,id)];if(tr){tr.style.background='#fde68a';tr.scrollIntoView({block:'center'})}};
-window.bukaSert=(k,id)=>{lg.k=k;show('peringkat');const b=$('#pgX').querySelector(`[data-sert="${baris(k,id)}"]`);if(b)b.click();else alert('Siswa ini belum punya nilai.')};
+window.bukaLeger=(k,id)=>{k=kRb(k,id);lg.k=k;show('leger');const tr=$('#pgX').querySelectorAll('tbody tr')[baris(k,id)];if(tr){tr.style.background='#fde68a';tr.scrollIntoView({block:'center'})}};
+window.bukaSert=(k,id)=>{k=kRb(k,id);lg.k=k;show('peringkat');const b=$('#pgX').querySelector(`[data-sert="${baris(k,id)}"]`);if(b)b.click();else alert('Siswa ini belum punya nilai.')};
 const P=$('#pgX');
 P.addEventListener('change',async e=>{const t=e.target;if(t.dataset.upKey&&t.files[0]){try{await simpanGbr(t.files[0],t.dataset.upKey);show(page)}catch(x){alert('Gambar gagal disimpan: '+x.message)}}});
 P.addEventListener('click',e=>{const k=e.target.dataset.rmKey;if(k){localStorage.removeItem(k);show(page)}});
@@ -3568,7 +3582,7 @@ P.addEventListener('click',async e=>{
   const d=data(lg.k);
   try{
     if(id==='lgX')dl(await xlsx(d),fname(d.k));
-    else if(id==='lgAll'){const z=new JSZip();for(const k of kelasList())z.file(fname(k),await xlsx(data(k)));dl(await z.generateAsync({type:'blob'}),'leger-semua-kelas.zip')}
+    else if(id==='lgAll'){const z=new JSZip();for(const k of kelasPilih())z.file(fname(k),await xlsx(data(k)));dl(await z.generateAsync({type:'blob'}),'leger-semua-kelas.zip')}
     else if(id==='lg3')cetak(d,d.rows.filter(x=>x.rank!==''&&x.rank<=3).sort((a,b)=>a.rank-b.rank));
     else if(id==='lgC')cetak(d,[d.rows[+e.target.dataset.i]]);
     else{const[W,H]=ukuran(),v=$('#lgV');v.innerHTML=`<div class="card" style="max-width:900px"><div class="bar"><button id="lgC" data-i="${s}" class="bb">🖨 Cetak / Simpan PDF (${lg.kertas} landscape)</button></div>${sert(d,d.rows[+s],W,H)}</div>`;v.scrollIntoView({behavior:'smooth'})}
@@ -7022,23 +7036,23 @@ document.querySelector('#pgX').addEventListener('click',e=>{if(page!=='penyimpan
 (()=>{const asliR=PG.peringkat;
 PG.peringkat=()=>{const h=asliR();
   try{if(!files.length||!kelasList().length)return h;
-    const k=kelasAktif(),fs=roster(k).fs;
+    const k=kelasDasar(kelasAktif()),fs=roster(k).fs;
     const baris=fs.map(f=>{const all=f.semua||f.students,isi=all.filter(s=>s.nilai!=null).length,tot=all.length;
       return`<tr><td>${esc(metaOf(f).mapel)}</td><td class="c">${isi} / ${tot}</td><td class="c">${isi===tot?'✔ lengkap':isi?'⚠ sebagian':'⚠ kosong'}</td><td class="c"><button type="button" data-rsp="mapel" data-i="${files.indexOf(f)}">🧹 Kosongkan</button></td></tr>`}).join('');
     const p=`<div class="card" id="rsPanel"><details><summary><b>🧹 Data terbaca &amp; reset ${esc(k)}</b> (buka bila peringkat masih memakai data lama)</summary>
       <p>Peringkat dihitung dari nilai mapel di bawah ini. Bila ada mapel yang masih berisi data lama, kosongkan di sini, lalu isi ulang lewat Input Nilai.</p>
       ${tbl(['Mata pelajaran','Nilai terisi','Status','Reset'],baris)}
-      <p><button type="button" class="bb" data-rsp="kelas">🧹 Kosongkan semua nilai ${esc(k)}</button>
+      <p><button type="button" class="bb" data-rsp="kelas">🧹 Kosongkan semua nilai ${esc(k)}${rbLetters(k).length>1?' (rombel '+rbLetters(k).map(x=>x[0]).join(' + ')+')':''}</button>
       <label><input type="checkbox" id="rspCad" checked> unduh cadangan dulu</label></p>
       <small>Reset ini juga menghapus catatan nilai lama di browser (brankas pemulihan) untuk mapel terkait, sehingga tidak terisi kembali otomatis.</small></details></div>`;
     return h.replace('<div id="lgV">',()=>p+'<div id="lgV">')}catch(e){return h}};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-rsp]');if(!b)return;
-  const k=kelasAktif(),fs=roster(k).fs;if(!fs.length)return;
+  const k=kelasDasar(kelasAktif()),fs=roster(k).fs;if(!fs.length)return;
   const cad=!!document.getElementById('rspCad')?.checked;
   if(b.dataset.rsp==='mapel'){const i=+b.dataset.i,f=files[i];if(!f)return;
     if(!confirm(`Kosongkan semua nilai ${metaOf(f).mapel} ${k}?\n\nNilai dan catatan lamanya di browser dihapus. Tidak bisa dibatalkan.`))return;
     cur=i;await resetNilai('mapel',cad)}
-  else{if(!confirm(`Kosongkan SEMUA nilai ${k} (${fs.length} mapel)?\n\nNilai dan catatan lamanya di browser dihapus. Tidak bisa dibatalkan.`))return;
+  else{if(!confirm(`Kosongkan SEMUA nilai ${k} (${fs.length} mapel)${rbLetters(k).length>1?', termasuk SEMUA rombel '+rbLetters(k).map(x=>x[0]).join(' dan '):''}?\n\nNilai dan catatan lamanya di browser dihapus. Tidak bisa dibatalkan.`))return;
     cur=files.indexOf(fs[0]);await resetNilai('kelas',cad)}
   show('peringkat')});
 })();
