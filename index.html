@@ -456,12 +456,18 @@ const fileKelas=k=>files.map((f,i)=>[f,i]).filter(([f])=>klsOf(f)===k).sort((a,b
 function bukaMapel(i){cur=i;msg('');render();const w=$('#tb').closest('.wrap');if(w)w.scrollTop=0}
 function pilihFile(){
   const ks=[...new Set(files.map(klsOf))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})),k=klsOf(files[cur]),l=fileKelas(k),mp=l.map(([f])=>metaOf(f).mapel);
-  $('#tabs').innerHTML=`<label>🏫 Kelas <select id="pilKelas">${ks.map(x=>`<option value="${esc(x)}"${x===k?' selected':''}>${esc(x)} (${fileKelas(x).length} mapel)</option>`).join('')}</select></label>
+  const RBI=window.__rbInfo,opsi=[];
+  ks.forEach(x=>{const n=fileKelas(x).length,ri=RBI?RBI(x,x===k):null;
+    if(ri&&ri.letters.length>1){ri.letters.forEach(L=>opsi.push([x+'::'+L,x+' '+L+' ('+n+' mapel)',x===k&&ri.f===L]));opsi.push([x+'::*',x+' – semua rombel ('+n+' mapel)',x===k&&ri.f==='*'])}
+    else opsi.push([x,x+' ('+n+' mapel)',x===k])});
+  $('#tabs').innerHTML=`<label>🏫 Kelas <select id="pilKelas">${opsi.map(([v,lb,s])=>`<option value="${esc(v)}"${s?' selected':''}>${esc(lb)}</option>`).join('')}</select></label>
   <label class="pm">📚 Mata Pelajaran <select id="pilMapel">${l.map(([f,i],n)=>`<option value="${i}"${i===cur?' selected':''}>${esc(mp[n])}${mp.indexOf(mp[n])!==mp.lastIndexOf(mp[n])?' — '+esc(f.name):''}</option>`).join('')}</select></label>
   <button data-del="${cur}" title="${esc(files[cur].name)}">✕ Tutup mapel ini</button>`;
 }
 $('#tabs').addEventListener('change',e=>{const t=e.target;
-  if(t.id==='pilKelas'){const m=metaOf(files[cur]).mapel,l=fileKelas(t.value);bukaMapel((l.find(([f])=>metaOf(f).mapel===m)||l[0])[1])}
+  if(t.id==='pilKelas'){let kv=t.value;const q=kv.lastIndexOf('::');
+    if(q>0){const L=kv.slice(q+2);kv=kv.slice(0,q);if(window.__rbSetF)window.__rbSetF(kv,L)}
+    const m=metaOf(files[cur]).mapel,l=fileKelas(kv);bukaMapel((l.find(([f])=>metaOf(f).mapel===m)||l[0])[1])}
   else if(t.id==='pilMapel')bukaMapel(+t.value)});
 function render(){
   $('#app').hidden=!files.length;
@@ -6577,7 +6583,11 @@ function keepOf(f){
   const fl=filt(f);if(fl==='*')return f.students.slice();
   const c=M[klsOf(f)];return f.students.filter(s=>c.map[sid(s)]===fl);
 }
-const kName=k=>k;
+const kName=k=>{const fs=fileKelas(k);if(!fs.length)return k;const fl=filt(fs[0][0]);return fl==='*'?k:k+' '+fl};
+window.__rbInfo=(kl,buat)=>{const fs=files.filter(f=>klsOf(f)===kl);if(!fs.length||hasLetter(kl))return null;
+  let c=M[kl];if(!c&&buat)c=ensure(fs[0]);if(!c||c.off||!c.map)return null;
+  const ls=new Set();fs.forEach(f=>f.students.forEach(s=>{const l=c.map[sid(s)];if(l)ls.add(l)}));return{letters:[...ls].sort(),f:c.f}};
+window.__rbSetF=(kl,l)=>{const c=M[kl];if(c&&!c.off){c.f=l;saveM();sched()}};
 const refRow=(r,o,n)=>r.replace(/(\$?[A-Z]{1,3}\$?)(\d+)/g,(m,c,d)=>+d===o?c+n:m);
 /* salinan lembar hanya berisi siswa terpilih; baris dirapatkan agar tidak ada celah */
 function subset(f,keep){
@@ -6616,29 +6626,30 @@ function isiTP(f){
   f.students.forEach(s=>{if(s.nilai!=null&&s.nilai>=1&&s.nilai<=100&&!Object.keys(s.sel).length){s.manual=false;auto(f,s);ubah=true}});
   if(ubah)persist(f);
 }
-const adaNilai=f=>f.students.some(s=>s.nilai!=null);
-const buildSel=async f=>{isiTP(f);return window.build(f)};
-function cekKosong(fs){
+const rbList=(f,l)=>{const c=M[klsOf(f)];return(l&&l!=='*'&&c&&!c.off&&c.map)?f.students.filter(s=>c.map[sid(s)]===l):f.students};
+const adaNilai=(f,l)=>rbList(f,l).some(s=>s.nilai!=null);
+const buildSel=async(f,l)=>{isiTP(f);const keep=rbList(f,l);if(!keep.some(s=>s.nilai!=null))throw new Error('Belum ada nilai di rombel '+l+' untuk '+metaOf(f).mapel);return window.build(subset(f,keep))};
+function cekKosong(fs,only){
   const d=[];
   fs.forEach(f=>{
     isiTP(f);
     const c=M[klsOf(f)],n={};
-    f.students.forEach(s=>{if(stat(f,s).k==='v')return;const r=c&&!c.off&&c.map[sid(s)]||'';n[r]=(n[r]||0)+1});
+    f.students.forEach(s=>{if(stat(f,s).k==='v')return;const r=c&&!c.off&&c.map[sid(s)]||'';if(only&&only!=='*'&&r!==only)return;n[r]=(n[r]||0)+1});
     const t=Object.entries(n).map(([r,j])=>(r?`rombel ${r}: `:'')+j+' siswa').join(', ');
     if(t)d.push(`• ${metaOf(f).mapel} ${klsOf(f)} — ${t}`);
   });
   return !d.length||confirm(`Masih ada nilai/TP yang belum lengkap:\n${d.slice(0,12).join('\n')}${d.length>12?`\n…dan ${d.length-12} mapel lain`:''}\n\nSiswa yang nilainya kosong TIDAK dimasukkan ke file (nilai mereka di e-Rapor tidak ditimpa). Tetap ekspor?`);
 }
 async function expFile(){
-  const f=files[cur];if(!f||!cekKosong([f]))return;
-  try{dl(await buildSel(f),nmOf(f));msg('')}catch(e){msg('Ekspor gagal: '+e.message)}
+  const f=files[cur];if(!f)return;const fl=filt(f);if(!cekKosong([f],fl))return;
+  try{dl(await buildSel(f,fl),nmOf(f));msg('')}catch(e){msg('Ekspor gagal: '+e.message)}
 }
 async function expKelas(){
-  const f0=files[cur];if(!f0)return;const k=klsOf(f0),fs=fileKelas(k).map(x=>x[0]);
-  if(!cekKosong(fs))return;
+  const f0=files[cur];if(!f0)return;const k=klsOf(f0),fs=fileKelas(k).map(x=>x[0]),fl=filt(f0);
+  if(!cekKosong(fs,fl))return;
   try{
-    const ada=fs.filter(adaNilai);if(!ada.length)throw new Error('Belum ada nilai di kelas ini, tidak diekspor');
-    const z=new JSZip();for(const f of ada)z.file(nmOf(f),await buildSel(f));
+    const ada=fs.filter(g=>adaNilai(g,fl));if(!ada.length)throw new Error('Belum ada nilai di '+kName(k)+', tidak diekspor');
+    const z=new JSZip();for(const f of ada)z.file(nmOf(f),await buildSel(f,fl));
     dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'Nilai '+aman(kName(k))+'.zip');msg('');
   }catch(e){msg('Ekspor gagal: '+e.message)}
 }
@@ -6646,7 +6657,8 @@ async function expSemua(){
   if(!files.length||!cekKosong(files))return;
   try{
     const z=new JSZip(),ks=[...new Set(files.map(klsOf))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
-    for(const k of ks){const d=z.folder('Nilai '+aman(kName(k)));for(const [f] of fileKelas(k).filter(([g])=>adaNilai(g)))d.file(nmOf(f),await buildSel(f))}
+    for(const k of ks){const ri=window.__rbInfo?window.__rbInfo(k,false):null,grup=ri&&ri.letters.length>1?ri.letters.map(L=>[L,k+' '+L]):[['*',k]];
+      for(const [L,nm] of grup){const d=z.folder('Nilai '+aman(nm));for(const [f] of fileKelas(k).filter(([g])=>adaNilai(g,L)))d.file(nmOf(f),await buildSel(f,L))}}
     dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'Nilai Semua Kelas.zip');msg('');
   }catch(e){msg('Ekspor gagal: '+e.message)}
 }
@@ -6680,7 +6692,7 @@ document.addEventListener('click',e=>{if(e.target.id==='impRepX'){const x=$q('#i
 let raf=0;const sched=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(apply)};
 document.addEventListener('change',e=>{
   if(e.target.id!=='rbSel')return;
-  const f=files[cur],c=M[klsOf(f)];if(!c)return;c.f=e.target.value;saveM();sched();
+  const f=files[cur],c=M[klsOf(f)];if(!c)return;c.f=e.target.value;saveM();sched();pilihFile();
 });
 document.addEventListener('click',e=>{
   const id=e.target.id;if(!['rbSwap','rbRe','rbOff','rbOn'].includes(id))return;
@@ -6689,13 +6701,13 @@ document.addEventListener('click',e=>{
   else if(id==='rbRe'){c=M[kl]={map:{},f:(c&&c.f)||'*'};bagi(f,c)}
   else if(id==='rbOff'){M[kl]={off:true}}
   else if(id==='rbOn'){c=M[kl]={map:{},f:'*'};bagi(f,c)}
-  saveM();sched();
+  saveM();sched();pilihFile();
 });
 document.addEventListener('dblclick',e=>{
   const td=e.target.closest&&e.target.closest('#tb td:nth-child(2)');if(!td)return;
   const f=files[cur],c=M[klsOf(f)];if(!c||c.off)return;
   const s=f.students[+td.parentNode.dataset.i];if(!s)return;
-  const k=sid(s),Ls=[...new Set(f.students.map(z=>c.map[sid(z)]).filter(Boolean))].sort(),ix=Ls.indexOf(c.map[k]);c.map[k]=Ls.length>1?Ls[(ix+1)%Ls.length]:(c.map[k]==='A'?'B':'A');saveM();sched();
+  const k=sid(s),Ls=[...new Set(f.students.map(z=>c.map[sid(z)]).filter(Boolean))].sort(),ix=Ls.indexOf(c.map[k]);c.map[k]=Ls.length>1?Ls[(ix+1)%Ls.length]:(c.map[k]==='A'?'B':'A');saveM();sched();pilihFile();
 });
 /* ===== API untuk Foto Nilai: satu kali baca foto = satu rombel (foto pertama A, foto berikutnya B, C, ...) ===== */
 const LET='ABCDEFGH',z0=x=>String(x||'').replace(/^0+/,'');
