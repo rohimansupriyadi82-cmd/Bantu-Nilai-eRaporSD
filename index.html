@@ -207,6 +207,8 @@ td[data-rb$="B"]:nth-child(2)::after{background:#fde7b0;color:#7c4a03}
 #simpanBar.ada{border-color:#f59e0b;background:#fffbeb}
 #simpanInfo{flex:1 1 280px}
 #simpanBar button:disabled{opacity:.45;cursor:default}
+#asalBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+#asalBar p{flex-basis:100%;margin:0;color:#b45309;font-weight:700}
 #bSimpan{font-size:15px;padding:10px 22px}
 #tb tr.ubah td:first-child{box-shadow:inset 4px 0 0 #f59e0b}
 #tb tr.ubah input.nil{background:#fef3c7;border-color:#f59e0b}
@@ -239,6 +241,7 @@ td[data-rb$="B"]:nth-child(2)::after{background:#fde7b0;color:#7c4a03}
       <small>Format e-Rapor: <b>f_nilai_ Kelas 1 A _Nama_Mapel.xlsx</b>. Nama bisa diedit bebas, tetapi harus sama dengan kelas dan mapel template yang diunduh dari e-Rapor.</small></div>
     <div class="card"><h2 id="ttl"></h2><div class="tpl" id="tpl"></div></div>
     <div class="bar" id="sum"></div>
+    <div id="asalBar" class="noprint"></div>
     <div class="wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
     <div id="simpanBar" class="noprint" role="status"><span id="simpanInfo"></span><span class="sp"></span><button id="bBatal" type="button">↩ Batalkan perubahan</button><button id="bSimpan" type="button" class="bg" title="Ctrl+S">💾 Simpan Nilai</button></div>
   </div>
@@ -330,7 +333,7 @@ async function readFile(file){
     if(!nama||!(txt('B'+r)||txt('C'+r)||txt('D'+r)))break;
     const g=txt('G'+r),nv=g===''||isNaN(+g)?null:+g;
     const sel={};tps.forEach((t,k)=>{const x=txt(t.L+r).trim().toUpperCase();if(x==='T'||x==='R')sel[k]=x});
-    students.push({r,nisn:txt('E'+r),nama,nilai:nv,sel,manual:false});
+    students.push({r,nisn:txt('E'+r),nama,nilai:nv,sel,manual:false,asli:nv,selAsli:{...sel}});
   }
   if(!students.length)throw new Error('Data siswa tidak ditemukan mulai baris 7');
   const fk={};
@@ -485,8 +488,32 @@ function barSimpan(){
   $('#bSimpan').textContent=n?`💾 Simpan Nilai (${n})`:'💾 Simpan Nilai';
   $('#bSimpan').disabled=$('#bBatal').disabled=!n;
   const f=files[cur];
+  if(f)barAsal(f);
   if(f)[...$('#tb').children].forEach(tr=>{const s=f.students[+tr.dataset.i];if(s)tr.classList.toggle('ubah',berubah(f,s))});
 }
+/* asal angka: isi file xlsx, atau diisi/diubah di aplikasi (ketik, Foto Nilai, impor) */
+const bedaFile=f=>f.students.filter(s=>s.nilai!==s.asli);
+function mapelKembar(f){
+  const k=nk(metaOf(f).kelas),peta=new Map(f.students.filter(s=>s.nilai!=null).map(s=>[sid(s),s.nilai]));
+  return files.filter(g=>{if(g===f||nk(metaOf(g).kelas)!==k)return false;
+    const c=g.students.filter(s=>s.nilai!=null&&peta.has(sid(s)));
+    return c.length>=5&&c.every(s=>peta.get(sid(s))===s.nilai)});
+}
+function barAsal(f){
+  const n=bedaFile(f).length,mp=metaOf(f).mapel,sama=mapelKembar(f),
+    ganda=files.filter(g=>g!==f&&nk(metaOf(g).kelas)===nk(metaOf(f).kelas)&&samaMapel(metaOf(g).mapel,mp));
+  $('#asalBar').innerHTML=`<div>📄 Sumber: <b>${esc(f.name)}</b><br>${n?`${n} dari ${f.students.length} nilai <b>berbeda dari isi file</b> (diisi lewat ketik, Foto Nilai, atau impor).`:'Semua nilai sama dengan isi file.'}</div>`+
+    (n?'<button type="button" id="bAsli">↺ Ambil ulang nilai dari file</button>':'')+
+    (sama.length?`<p>⚠ Nilai ${esc(mp)} <b>sama persis</b> dengan ${esc(sama.map(g=>metaOf(g).mapel).join(', '))}. Periksa, mungkin nilai mapel lain masuk ke sini.</p>`:'')+
+    (ganda.length?`<p>⚠ Ada ${ganda.length+1} file untuk ${esc(mp)} di kelas ini (juga: ${esc(ganda.map(g=>g.name).join(', '))}). Tutup file yang tidak dipakai.</p>`:'');
+}
+function ambilDariFile(){
+  const f=files[cur],l=bedaFile(f),kosong=l.filter(s=>s.asli==null).length;
+  if(!confirm(`Ganti ${l.length} nilai ${metaOf(f).mapel} dengan isi file ${f.name}?`+(kosong?`\n\n${kosong} nilai akan menjadi KOSONG karena di file memang belum terisi. Isi lagi lewat Foto Nilai atau ketik.`:'')+'\n\nSebelum disimpan, masih bisa dibatalkan.'))return;
+  f.students.forEach(s=>{if(s.nilai===s.asli)return;s.nilai=s.asli;s.manual=false;s.sel={...s.selAsli};if(mode==='T'||!Object.keys(s.sel).length)auto(f,s)});
+  render();persist(f);msg('Nilai diambil ulang dari file. Periksa, lalu klik Simpan Nilai.');
+}
+document.addEventListener('click',e=>{if(e.target.id==='bAsli')ambilDariFile()});
 function simpanNilai(){
   let n=0,desk=0;const ubah=[];
   files.forEach(f=>{const l=f.students.filter(s=>berubah(f,s));if(l.length)ubah.push([f,l])});
