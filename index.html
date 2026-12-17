@@ -6684,36 +6684,100 @@ async function expSemua(){
     dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'Nilai Semua Kelas.zip');msg('');
   }catch(e){msg('Ekspor gagal: '+e.message)}
 }
-/* Tombol unduh per tingkat kelas: "Unduh Kelas 3 semuanya", "Unduh Kelas 5 semuanya", dst. */
+/* ===== Unduh per kelas lewat dropdown: gabungan seluruh peserta didik (3 A + 3 B) atau terpisah per rombel ===== */
 const tkt=k=>String(k||'').replace(/\s+[A-D]$/i,'').trim();
-async function expGrup(ks,nama){
-  const fs=files.filter(f=>ks.includes(klsOf(f)));if(!fs.length)return;
-  if(!cekKosong(fs))return;
-  try{
-    const z=new JSZip(),lipat=ks.length>1;let n=0;
-    for(const k of ks){const d=lipat?z.folder('Nilai '+aman(k)):z;
-      for(const [f] of fileKelas(k).filter(([g])=>adaNilai(g,'*'))){d.file(nmOf(f),await buildSel(f,'*'));n++}}
+const NSP='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+/* gabung beberapa file sekelas & semapel (rombel berbeda) menjadi SATU lembar berisi seluruh siswa */
+function gabung(fs){
+  const base=fs[0],bs=base.semua||base.students,first=bs[0].r,lastO=bs[bs.length-1].r,asli=lastO-first+1;
+  const doc=base.doc.cloneNode(true),sd=doc.getElementsByTagName('sheetData')[0];
+  const foot=[];for(const row of [...sd.children]){const r=+row.getAttribute('r');if(r>=first){sd.removeChild(row);if(r>lastO)foot.push(row)}}
+  const all=[];fs.forEach(f=>(f.students).forEach(s=>all.push([f,s])));
+  const tot=all.length,out=[];
+  all.forEach(([f,s],i)=>{
+    const src=f.rows.get(s.r),row=src.cloneNode(true),n=first+i;row.setAttribute('r',n);
+    for(const c of [...row.children]){
+      c.setAttribute('r',c.getAttribute('r').replace(/\d+$/,n));
+      if(c.getAttribute('t')==='s'){const v=c.getElementsByTagName('v')[0],t=f.ss[+v.textContent]??'';c.removeChild(v);c.setAttribute('t','inlineStr');const is=doc.createElementNS(NSP,'is'),tt=doc.createElementNS(NSP,'t');tt.textContent=t;is.append(tt);c.append(is)}
+      for(const fe of c.getElementsByTagName('f')){fe.textContent=refRow(fe.textContent,s.r,n);if(fe.getAttribute('ref'))fe.setAttribute('ref',refRow(fe.getAttribute('ref'),s.r,n))}
+    }
+    const ca=row.children[0];if(ca&&ca.getAttribute('r')==='A'+n){const v=ca.getElementsByTagName('v')[0];if(v&&!ca.getAttribute('t'))v.textContent=i+1}
+    sd.append(row);out.push(Object.assign({},s,{r:n}))});
+  const geser=tot-asli;
+  foot.forEach(row=>{const r=+row.getAttribute('r'),n=r+geser;
+    if(geser){row.setAttribute('r',n);for(const c of row.children){c.setAttribute('r',c.getAttribute('r').replace(/\d+$/,n));for(const fe of c.getElementsByTagName('f'))fe.textContent=refRow(fe.textContent,r,n)}}
+    sd.append(row)});
+  const cells=new Map(),rows=new Map();
+  for(const r of doc.getElementsByTagName('row'))rows.set(+r.getAttribute('r'),r);
+  for(const c of doc.getElementsByTagName('c'))cells.set(c.getAttribute('r'),c);
+  const dm=doc.getElementsByTagName('dimension')[0];if(dm)dm.setAttribute('ref',dm.getAttribute('ref').replace(/(\d+)$/,x=>+x+geser));
+  return Object.assign({},base,{doc,cells,rows,semua:null,students:out});
+}
+const gabungNama=(t,f)=>mkName(t,metaOf(f).mapel);
+/* kumpulkan file ke dalam folder ZIP; mengembalikan {n, catatan} */
+async function kumpul(ks,mode,z){
+  let n=0;const cat=[],ts=[...new Set(ks.map(tkt))];
+  for(const k of ks){const bagi=mode==='pisah';
+    if(bagi){const d=ks.length>1?z.folder('Nilai '+aman(k)):z;
+      for(const [f] of fileKelas(k).filter(([g])=>adaNilai(g,'*'))){d.file(nmOf(f),await buildSel(f,'*'));n++}}}
+  if(mode!=='pisah'){
+    for(const t of ts){const sub=ks.filter(k=>tkt(k)===t),peta=new Map();
+      sub.forEach(k=>fileKelas(k).forEach(([f])=>{if(!adaNilai(f,'*'))return;const m=lkM(metaOf(f).mapel);(peta.get(m)||peta.set(m,[]).get(m)).push(f)}));
+      const d=ts.length>1?z.folder('Nilai '+aman(t)):z;
+      const grup=[...peta.values()].sort((a,b)=>mIdx(mapelBaku(metaOf(a[0]).mapel)||metaOf(a[0]).mapel)-mIdx(mapelBaku(metaOf(b[0]).mapel)||metaOf(b[0]).mapel)||metaOf(a[0]).mapel.localeCompare(metaOf(b[0]).mapel,'id'));
+      for(const g of grup){
+        if(g.length===1){d.file(nmOf(g[0]),await buildSel(g[0],'*'));n++;continue}
+        if(new Set(g.map(f=>f.key)).size>1){cat.push(metaOf(g[0]).mapel+' '+t+': daftar TP tiap rombel berbeda, file tidak digabung');for(const f of g){d.file(nmOf(f),await buildSel(f,'*'));n++}continue}
+        g.forEach(isiTP);
+        d.file(gabungNama(t,g[0]),await window.build(gabung(g)));n++}}}
+  return{n,cat};
+}
+async function unduhPilih(){
+  const v=$q('#pilUnduh').value,mode=($q('#pilBentuk')||{}).value||'gab';
+  if(!files.length)return;
+  const ks=[...new Set(files.map(klsOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+  let pakai,nama;
+  if(v==='ALL'){pakai=ks;nama='Semua Kelas'}
+  else if(v.startsWith('T|')){const t=v.slice(2);pakai=ks.filter(k=>tkt(k)===t);nama=t+(mode==='pisah'?' per rombel':' seluruh siswa')}
+  else{pakai=[v.slice(2)];nama=v.slice(2)}
+  const fs=files.filter(f=>pakai.includes(klsOf(f)));if(!fs.length||!cekKosong(fs))return;
+  try{const z=new JSZip(),{n,cat}=await kumpul(pakai,pakai.length===1&&!v.startsWith('T|')?'pisah':mode,z);
     if(!n)throw new Error('Belum ada nilai di '+nama+', tidak diekspor');
-    dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'Nilai '+aman(nama)+' semuanya.zip');msg(n+' file nilai '+nama+' diunduh.');
+    dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'Nilai '+aman(nama)+'.zip');
+    msg(n+' file nilai diunduh: '+nama+'.'+(cat.length?' Catatan: '+cat.join('; '):''));
   }catch(e){msg('Ekspor gagal: '+e.message)}
 }
 function unduhKelasUI(bz){
   const ks=[...new Set(files.map(klsOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})),T=[...new Set(ks.map(tkt))];
-  const rows=T.map(t=>{const sub=ks.filter(k=>tkt(k)===t),n=sub.reduce((a,k)=>a+fileKelas(k).length,0);
-    return {t,sub,n}});
-  const sig=JSON.stringify(rows);
+  const att=x=>String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const opsi=[['ALL',`Semua kelas (${files.length} file)`]];
+  T.forEach(t=>{const sub=ks.filter(k=>tkt(k)===t),n=sub.reduce((a,k)=>a+fileKelas(k).length,0);
+    opsi.push(['T|'+t,sub.length>1?`${t} – seluruh siswa (${sub.map(k=>k.replace(t,'').trim()||k).join(' + ')}) · ${n} file`:`${t} · ${n} file`]);
+    if(sub.length>1)sub.forEach(k=>opsi.push(['K|'+k,`   ${k} saja · ${fileKelas(k).length} file`]))});
+  const sig=JSON.stringify(opsi);
   let box=$q('#barUnduhKelas');
-  if(!box){box=document.createElement('div');box.id='barUnduhKelas';box.className='bar2 noprint';bz.parentElement.insertAdjacentElement('afterend',box);
-    box.addEventListener('click',e=>{const b=e.target.closest('button[data-ks]');if(b)expGrup(JSON.parse(b.dataset.ks),b.dataset.nama)})}
+  if(!box){box=document.createElement('div');box.id='barUnduhKelas';box.className='card noprint';bz.parentElement.insertAdjacentElement('afterend',box);
+    box.addEventListener('click',e=>{if(e.target.closest('#bUnduhPil'))unduhPilih()});
+    box.addEventListener('change',e=>{if(e.target.id==='pilUnduh')bentukUI()})}
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  const att=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-  box.innerHTML='<b style="align-self:center">⬇ Unduh per kelas:</b>'+rows.map(({t,sub,n})=>
-    `<button type="button" class="bb" data-ks="${att(JSON.stringify(sub))}" data-nama="${att(t)}" title="Satu ZIP berisi semua mapel ${att(t)}${sub.length>1?' (folder terpisah per rombel)':''}">Unduh ${att(t)} semuanya (${n} file)</button>`
-    +(sub.length>1?sub.map(k=>`<button type="button" class="bg" data-ks="${att(JSON.stringify([k]))}" data-nama="${att(k)}">${att(k)} (${fileKelas(k).length})</button>`).join(''):'')).join('');
+  const lama=($q('#pilUnduh')||{}).value;
+  box.innerHTML=`<b>⬇ Unduh nilai per kelas (untuk diimpor ke e-Rapor)</b>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px">
+  <label style="flex:2 1 260px">Pilih kelas<br><select id="pilUnduh" style="width:100%">${opsi.map(([v,l])=>`<option value="${att(v)}">${att(l)}</option>`).join('')}</select></label>
+  <label id="lbBentuk" style="flex:1 1 220px">Bentuk file<br><select id="pilBentuk" style="width:100%"><option value="gab">Gabungan: 1 file per mapel berisi seluruh siswa</option><option value="pisah">Terpisah: per rombel (A dan B)</option></select></label>
+  <button type="button" id="bUnduhPil" class="bb">⬇ Unduh ZIP</button></div>
+  <small id="ketUnduh" style="display:block;margin-top:6px;opacity:.8"></small>`;
+  if(lama&&opsi.some(o=>o[0]===lama))$q('#pilUnduh').value=lama;
+  bentukUI();
 }
+function bentukUI(){
+  const v=($q('#pilUnduh')||{}).value||'',lb=$q('#lbBentuk'),ket=$q('#ketUnduh');if(!lb)return;
+  const rom=v==='ALL'||v.startsWith('T|'),mem=v.startsWith('K|');
+  lb.style.display=rom?'':'none';
+  ket.textContent=mem?'Satu ZIP berisi semua mapel untuk rombel ini saja.':v==='ALL'?'Satu ZIP, satu folder per tingkat kelas. Gabungan = peserta didik rombel A dan B dijadikan satu file per mapel.':'Gabungan: tiap mapel menjadi satu file berisi seluruh peserta didik kelas ini. Terpisah: satu folder per rombel.'}
 function exportUI(){
   const f=files[cur],bz=$q('#bZip'),be=$q('#bExp');if(!f||!bz||!be)return;
-  unduhKelasUI(bz);
+  unduhKelasUI(bz);bz.style.display='none';{const za=$q('#bZipAll');if(za)za.style.display='none'}
   const k=klsOf(f),fl=filt(f),lab=fl==='*'?'':' · '+short(k)+fl;
   const t1='📗 Ekspor file ini',t2='🗜 Ekspor '+kName(k)+' (ZIP)';
   if(be.textContent!==t1)be.textContent=t1;
