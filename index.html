@@ -662,11 +662,28 @@ $('#tb').addEventListener('click',e=>{const b=e.target.closest('[data-keluar]');
 $('#keluarBox').addEventListener('click',e=>{const b=e.target.closest('[data-balik]');if(b)kembalikan(dKeluar()[+b.dataset.balik].key)});
 
 /* ---------- unggah ---------- */
+/* Dua file sekelas & semapel dengan siswa berbeda = dua rombel, disimpan keduanya */
+function pasangRombel(f){
+  const sis=s=>String(s.nisn||s.nama||'').trim().toLowerCase(),
+    base=x=>metaOf(x).kelas.replace(/\s+[A-D]$/i,'').toLowerCase(),
+    ov=(a,b)=>{const t=new Set(a.students.map(sis));return b.students.some(s=>t.has(sis(s)))},
+    m=metaOf(f),sama=files.map((x,i)=>i).filter(i=>files[i].name===f.name||(base(files[i])===base(f)&&metaOf(files[i]).mapel.toLowerCase()===m.mapel.toLowerCase()));
+  const i=sama.find(i=>ov(files[i],f));
+  if(i!==undefined){f.name=files[i].name;if(files[i].outName)f.outName=files[i].outName;return i}
+  if(!sama.length||!m.kelas)return -1;
+  const hr=x=>(metaOf(x).kelas.match(/\s([A-D])$/i)||[])[1]?.toUpperCase(),
+    set=(x,L)=>{const k=metaOf(x).kelas.replace(/\s+[A-D]$/i,''),mp=metaOf(x).mapel.replace(/ /g,'_');x.name=`f_nilai_ ${k} ${L}_${mp}.xlsx`;if(x.outName)x.outName=x.name};
+  const kenal=files.find(x=>base(x)===base(f)&&hr(x)&&ov(x,f)),lama=files[sama[0]];
+  let baru=hr(f)||(kenal&&hr(kenal));
+  if(!baru){const l=hr(lama);baru=l?(l==='A'?'B':'A'):(confirm(`File ini berisi siswa yang BERBEDA untuk ${m.kelas} ${m.mapel}. Kedua file akan disimpan.\n\nSiswa di file yang BARU diimpor:\n${f.students.slice(0,4).map(s=>s.nama).join(', ')}, dst.\n\nOK = mereka kelas B\nBatal = mereka kelas A`)?'B':'A')}
+  if(!hr(lama))set(lama,baru==='A'?'B':'A');
+  set(f,baru);return -1;
+}
 async function addFiles(list){
   msg('');const err=[],ok=[],upd=[];
   for(const file of list){
     if(!/\.xlsx$/i.test(file.name)){err.push(`${file.name}: bukan file .xlsx`);continue}
-    try{const f=await readFile(file);const i=files.findIndex(x=>x.name===f.name);
+    try{const f=await readFile(file);const i=pasangRombel(f);
       if(i>=0){const beda=files[i].students.filter(o=>o.nilai!=null&&f.students.find(n=>n.id===o.id)?.nilai!==o.nilai).length;
         if(beda&&!confirm(`${f.name} sudah ada di aplikasi. ${beda} nilai siswa berbeda atau tidak ada di file baru.\n\nOK = ganti dengan file baru\nBatal = pertahankan yang lama`)){vault(files[i]);err.push(`${file.name}: tidak diimpor, data lama dipertahankan`);continue}
         files[i]=f;upd.push(file.name)}else{files.push(f);ok.push(file.name)}cur=i>=0?i:files.length-1}
