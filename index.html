@@ -667,7 +667,9 @@ async function addFiles(list){
   for(const file of list){
     if(!/\.xlsx$/i.test(file.name)){err.push(`${file.name}: bukan file .xlsx`);continue}
     try{const f=await readFile(file);const i=files.findIndex(x=>x.name===f.name);
-      if(i>=0){files[i]=f;upd.push(file.name)}else{files.push(f);ok.push(file.name)}cur=i>=0?i:files.length-1}
+      if(i>=0){const beda=files[i].students.filter(o=>o.nilai!=null&&f.students.find(n=>n.id===o.id)?.nilai!==o.nilai).length;
+        if(beda&&!confirm(`${f.name} sudah ada di aplikasi. ${beda} nilai siswa berbeda atau tidak ada di file baru.\n\nOK = ganti dengan file baru\nBatal = pertahankan yang lama`)){vault(files[i]);err.push(`${file.name}: tidak diimpor, data lama dipertahankan`);continue}
+        files[i]=f;upd.push(file.name)}else{files.push(f);ok.push(file.name)}cur=i>=0?i:files.length-1}
     catch(e){err.push(`${file.name}: ${e.message||'format tidak dikenali'}`)}
   }
   window.__imp={total:list.length,ok,upd,err};
@@ -2083,7 +2085,10 @@ X.addEventListener('click',async e=>{const t=e.target,d=t.dataset.ft,m=()=>$('#a
      if(rr.length&&mt/rr.length<.5){alert(`Hanya ${mt} dari ${rr.length} nama di kertas yang cocok dengan siswa ${foto.k}. Periksa pilihan Kelas dan kolom "Cocok dengan siswa" dulu, atau hilangkan centang baris yang bukan milik kelas ini.`);return}
      if(ky&&!confirm(`${ky} baris masih berlatar kuning (pencocokan nama belum pasti). Pastikan nama di kertas dan siswa yang dipilih benar.\n\nOK = tetap masukkan\nBatal = periksa dulu`))return}
     if(!foto.over){const k=fotoConf();if(k&&confirm(k+' nilai lama di Input Nilai berbeda dengan hasil foto. Ganti dengan hasil foto?\n\nOK = ganti dengan hasil foto\nBatal = biarkan nilai lama'))foto.over=true}
-    const rbp=fotoRbPlan(),RB=window.__rombel,nisL=foto.res.rows.filter(x=>!x._x&&x.m).map(x=>x.m);let rbT='';
+    {const r=foto.res,S=fotoColSums(r.cols,r.rows),bad=r.cols.filter((c,ci)=>c.jk!=null&&S[ci].t!==c.jk).length;
+      if(bad&&!confirm(`${bad} kolom jumlahnya TIDAK cocok dengan jumlah di kertas, kemungkinan ada angka salah baca.\n\nOK = tetap masukkan\nBatal = periksa dulu`))return;
+      const p=fotoRbPlan();if(p&&p.letter&&!confirm(`Siswa di foto ini akan masuk rombel ${foto.k} ${p.letter}. Sudah benar?\n\nBatal = pilih dulu di "Masuk rombel"`))return}
+const rbp=fotoRbPlan(),RB=window.__rombel,nisL=foto.res.rows.filter(x=>!x._x&&x.m).map(x=>x.m);let rbT='';
     if(RB&&rbp&&rbp.letter){RB.apply(foto.k,nisL,rbp.letter);rbT=` Rombel: ${rbp.cov} siswa masuk ${foto.k} ${rbp.letter}`+(rbp.state==='new'&&rbp.sisa?`, ${rbp.sisa} siswa lain sementara ${foto.k} ${rbp.next}`:'')+'.'}
     else if(RB&&rbp&&rbp.state==='single')RB.single(foto.k);
     const a=fotoApply();foto.res=null;foto.imgs=[];show('ai');
@@ -6726,6 +6731,10 @@ document.addEventListener('click',e=>{
   }catch(err){alert('Gagal membaca Excel: '+err.message)}};
   inp.click();
 });
+document.addEventListener('click',e=>{
+  const t={rbSwap:'Tukar seluruh siswa A dan B?',rbRe:'Bagi ulang rombel? Siswa yang nilainya terisi menjadi A, sisanya B. Susunan sekarang diganti.',rbOff:'Gabungkan A dan B menjadi satu kelas?'}[e.target.id];
+  if(t&&!confirm(t))e.stopPropagation();
+},true);
 /* ===== API untuk Foto Nilai: satu kali baca foto = satu rombel (foto pertama A, foto berikutnya B, C, ...) ===== */
 const LET='ABCDEFGH',z0=x=>String(x||'').replace(/^0+/,'');
 /* huruf rombel yang sudah "dikonfirmasi" foto; data lama (tanpa catatan) diturunkan dari siswa yang sudah bernilai */
@@ -6782,6 +6791,7 @@ if(host)new MutationObserver(sched).observe(host,{childList:true,subtree:true,at
 sched();
 })();
 </script>
+<style>@media screen{#tb td{font-size:15px}#tb td:nth-child(2){font-weight:600}#tb tr:hover td{background:#fef9c3}#tb input.nil{font-size:17px;font-weight:700}}</style>
 <style id="tplcss">
 @media screen{
 #tplBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
