@@ -6550,7 +6550,7 @@ function apply(){
     const Ls=Object.keys(cn).sort();
     if(c.f!=='*'&&!Ls.includes(c.f)){c.f='*';saveM()}
     html=`<b>🏷 Rombel:</b><select id="rbSel"><option value="*">Semua (${f.students.length})</option>${Ls.map(l=>`<option value="${l}">${esc(lab)}${l} (${cn[l]})</option>`).join('')}</select>`+
-      `<button id="rbSwap" type="button" title="Tukar seluruh siswa A menjadi B dan sebaliknya">⇄ Tukar A↔B</button><button id="rbRe" type="button" title="Bagi ulang: siswa yang nilainya terisi menjadi A, sisanya B">↻ Deteksi ulang</button><button id="rbOff" type="button">Gabung satu kelas</button>`+
+      `<button id="rbSwap" type="button" title="Tukar seluruh siswa A menjadi B dan sebaliknya">⇄ Tukar A↔B</button><button id="rbRe" type="button" title="Bagi ulang: siswa yang nilainya terisi menjadi A, sisanya B">↻ Deteksi ulang</button><button id="rbXl" type="button" title="Pilih file Excel yang hanya berisi nilai ${esc(lab)}A">📥 Tandai ${esc(lab)}A dari Excel</button><button id="rbOff" type="button">Gabung satu kelas</button>`+
       `<small>Lewat Foto Nilai: foto pertama = ${esc(lab)}A, foto berikutnya dengan nama siswa berbeda = ${esc(lab)}B (lalu C, D). Tanpa foto, siswa bernilai otomatis masuk ${esc(lab)}A dan sisanya ${esc(lab)}B; pembagian tetap meski nilai ${esc(lab)}B diisi nanti. Klik dua kali pada nama siswa untuk memindahkan rombelnya. Pilihan rombel hanya untuk tampilan. File ekspor e-Rapor selalu memuat seluruh siswa ${esc(kl)} (A dan B).</small>`;
   }else if(!hasLetter(kl)){
     html=`<b>🏷 Rombel:</b><span>${esc(kl)} belum dipisah.</span><button id="rbOn" type="button">✂ Pisahkan A / B (nilai terisi = A)</button>`;
@@ -6708,6 +6708,23 @@ document.addEventListener('dblclick',e=>{
   const f=files[cur],c=M[klsOf(f)];if(!c||c.off)return;
   const s=f.students[+td.parentNode.dataset.i];if(!s)return;
   const k=sid(s),Ls=[...new Set(f.students.map(z=>c.map[sid(z)]).filter(Boolean))].sort(),ix=Ls.indexOf(c.map[k]);c.map[k]=Ls.length>1?Ls[(ix+1)%Ls.length]:(c.map[k]==='A'?'B':'A');saveM();sched();pilihFile();
+});
+/* ===== Tandai rombel A dari Excel: hanya label rombel yang berubah, nilai tidak disentuh ===== */
+document.addEventListener('click',e=>{
+  if(e.target.id!=='rbXl')return;
+  const kl=klsOf(files[cur]),inp=document.createElement('input');inp.type='file';inp.accept='.xlsx';
+  inp.onchange=async()=>{try{
+    const nm=x=>String(x||'').trim().toLowerCase(),no=x=>String(x||'').replace(/^0+/,'');
+    const rows=(await nilaiDariXlsx(inp.files[0])).filter(r=>r.nilai>=1&&r.nilai<=100);
+    const all=new Map();fileKelas(kl).forEach(([f])=>f.students.forEach(s=>all.set(sid(s),s)));
+    const isA=s=>rows.some(r=>(no(r.nisn)&&no(r.nisn)===no(s.nisn))||nm(r.nama)===nm(s.nama));
+    const a=[...all.values()].filter(isA).length,b=all.size-a;
+    if(!a)return alert('Tidak ada siswa bernilai di file itu yang cocok dengan '+kl+'.');
+    if(!confirm(a+' siswa akan menjadi '+short(kl)+'A dan '+b+' siswa menjadi '+short(kl)+'B (berlaku untuk semua mapel '+kl+'). Nilai tidak diubah. Lanjutkan?'))return;
+    const c=M[kl]={map:{},f:'*'};all.forEach((s,k)=>{c.map[k]=isA(s)?'A':'B'});
+    saveM();sched();pilihFile();
+  }catch(err){alert('Gagal membaca Excel: '+err.message)}};
+  inp.click();
 });
 /* ===== API untuk Foto Nilai: satu kali baca foto = satu rombel (foto pertama A, foto berikutnya B, C, ...) ===== */
 const LET='ABCDEFGH',z0=x=>String(x||'').replace(/^0+/,'');
