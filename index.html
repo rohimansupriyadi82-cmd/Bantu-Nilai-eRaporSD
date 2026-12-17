@@ -6684,8 +6684,36 @@ async function expSemua(){
     dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'Nilai Semua Kelas.zip');msg('');
   }catch(e){msg('Ekspor gagal: '+e.message)}
 }
+/* Tombol unduh per tingkat kelas: "Unduh Kelas 3 semuanya", "Unduh Kelas 5 semuanya", dst. */
+const tkt=k=>String(k||'').replace(/\s+[A-D]$/i,'').trim();
+async function expGrup(ks,nama){
+  const fs=files.filter(f=>ks.includes(klsOf(f)));if(!fs.length)return;
+  if(!cekKosong(fs))return;
+  try{
+    const z=new JSZip(),lipat=ks.length>1;let n=0;
+    for(const k of ks){const d=lipat?z.folder('Nilai '+aman(k)):z;
+      for(const [f] of fileKelas(k).filter(([g])=>adaNilai(g,'*'))){d.file(nmOf(f),await buildSel(f,'*'));n++}}
+    if(!n)throw new Error('Belum ada nilai di '+nama+', tidak diekspor');
+    dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'Nilai '+aman(nama)+' semuanya.zip');msg(n+' file nilai '+nama+' diunduh.');
+  }catch(e){msg('Ekspor gagal: '+e.message)}
+}
+function unduhKelasUI(bz){
+  const ks=[...new Set(files.map(klsOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})),T=[...new Set(ks.map(tkt))];
+  const rows=T.map(t=>{const sub=ks.filter(k=>tkt(k)===t),n=sub.reduce((a,k)=>a+fileKelas(k).length,0);
+    return {t,sub,n}});
+  const sig=JSON.stringify(rows);
+  let box=$q('#barUnduhKelas');
+  if(!box){box=document.createElement('div');box.id='barUnduhKelas';box.className='bar2 noprint';bz.parentElement.insertAdjacentElement('afterend',box);
+    box.addEventListener('click',e=>{const b=e.target.closest('button[data-ks]');if(b)expGrup(JSON.parse(b.dataset.ks),b.dataset.nama)})}
+  if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  const att=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  box.innerHTML='<b style="align-self:center">⬇ Unduh per kelas:</b>'+rows.map(({t,sub,n})=>
+    `<button type="button" class="bb" data-ks="${att(JSON.stringify(sub))}" data-nama="${att(t)}" title="Satu ZIP berisi semua mapel ${att(t)}${sub.length>1?' (folder terpisah per rombel)':''}">Unduh ${att(t)} semuanya (${n} file)</button>`
+    +(sub.length>1?sub.map(k=>`<button type="button" class="bg" data-ks="${att(JSON.stringify([k]))}" data-nama="${att(k)}">${att(k)} (${fileKelas(k).length})</button>`).join(''):'')).join('');
+}
 function exportUI(){
   const f=files[cur],bz=$q('#bZip'),be=$q('#bExp');if(!f||!bz||!be)return;
+  unduhKelasUI(bz);
   const k=klsOf(f),fl=filt(f),lab=fl==='*'?'':' · '+short(k)+fl;
   const t1='📗 Ekspor file ini',t2='🗜 Ekspor '+kName(k)+' (ZIP)';
   if(be.textContent!==t1)be.textContent=t1;
