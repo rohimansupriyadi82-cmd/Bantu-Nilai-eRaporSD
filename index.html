@@ -458,9 +458,9 @@ function pilihFile(){
   const ks=[...new Set(files.map(klsOf))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true})),k=klsOf(files[cur]),l=fileKelas(k),mp=l.map(([f])=>metaOf(f).mapel);
   const RBI=window.__rbInfo,opsi=[];
   ks.forEach(x=>{const n=fileKelas(x).length,ri=RBI?RBI(x,x===k):null;
-    if(ri&&ri.letters.length>1){ri.letters.forEach(L=>opsi.push([x+'::'+L,x+' '+L+' ('+n+' mapel)',x===k&&ri.f===L]));opsi.push([x+'::*',x+' – semua rombel ('+n+' mapel)',x===k&&ri.f==='*'])}
+    if(ri&&ri.letters.length>1){ri.letters.forEach(L=>opsi.push([x+'::'+L,x+' '+L+' ('+n+' mapel)',x===k&&ri.f===L]));const h=/^(kelas\s*)?3$/i.test(x.trim());if(!h||(x===k&&ri.f==='*'))opsi.push([x+'::*',x+(h?'':' – semua rombel')+' ('+n+' mapel)',x===k&&ri.f==='*',h])}
     else opsi.push([x,x+' ('+n+' mapel)',x===k])});
-  $('#tabs').innerHTML=`<label>🏫 Kelas <select id="pilKelas">${opsi.map(([v,lb,s])=>`<option value="${esc(v)}"${s?' selected':''}>${esc(lb)}</option>`).join('')}</select></label>
+  $('#tabs').innerHTML=`<label>🏫 Kelas <select id="pilKelas">${opsi.map(([v,lb,s,h])=>`<option value="${esc(v)}"${s?' selected':''}${h?' hidden':''}>${esc(lb)}</option>`).join('')}</select></label>
   <label class="pm">📚 Mata Pelajaran <select id="pilMapel">${l.map(([f,i],n)=>`<option value="${i}"${i===cur?' selected':''}>${esc(mp[n])}${mp.indexOf(mp[n])!==mp.lastIndexOf(mp[n])?' — '+esc(f.name):''}</option>`).join('')}</select></label>
   <button data-del="${cur}" title="${esc(files[cur].name)}">✕ Tutup mapel ini</button>`;
 }
